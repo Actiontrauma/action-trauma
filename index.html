@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129132208">
+<link rel="manifest" href="manifest.webmanifest?v=20261129132314">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129132208">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129132314">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129132208"></script>
-<script src="standalone.js?v=20261129132208"></script>
+<script src="config.js?v=20261129132314"></script>
+<script src="standalone.js?v=20261129132314"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1290,7 +1290,7 @@ function renderMesQuarts(){const me=myEmp()||(S.preview?"__apercu":""),e=empById
  const A=allQuarts(true).filter(x=>qSlots(x.q).includes(me)),t=today(),up=A.filter(x=>x.q.date>=t),past=A.filter(x=>x.q.date<t).slice(-10).reverse();
  const tot=r2(up.filter(x=>!x.q.benev).reduce((a,x)=>a+qDur(x.q),0));
  const card=({d,qi,q})=>{const co=allQuarts(true).filter(x=>x.d.id===d.id&&x.q.date===q.date).flatMap(x=>qSlots(x.q).map(id=>id&&id!==me?(empById(id)||{}).nom:null)).filter(Boolean);const isT=q.date===t;
-  return`<div class="mq ${isT?"tod":""}"><div class="mqd"><b>${dLong(q.date)}</b>${isT?`<span class="pill evtd">Aujourd'hui</span>`:""}</div><div class="mqt">${qLine(q)} <span class="note">(${fq(r2(qDur(q)))} h)</span></div><div><b>${esc(d.evenement.nom||"")}</b>${d.evenement.adresse?`<div class="note">📍 ${esc(d.evenement.adresse)}</div>`:""}${co.length?`<div class="note">Avec : ${[...new Set(co)].map(esc).join(", ")}</div>`:""}${d.evenement.infos?`<div class="note" style="white-space:pre-wrap">ℹ️ ${esc(d.evenement.infos)}</div>`:""}</div><span class="mqb"><button class="btn" data-rs="${esc(d.id)}" title="Voir la feuille de route">📄 Feuille de route</button><button class="btn" data-ics="${esc(d.id)}:${qi}" title="Ajouter à mon calendrier">📅 Calendrier</button></span></div>`};
+  return`<div class="mq ${isT?"tod":""}"><div class="mqd"><b>${dLong(q.date)}</b>${isT?`<span class="pill evtd">Aujourd'hui</span>`:""}</div><div class="mqt">${qLine(q)} <span class="note">(${fq(r2(qDur(q)))} h)</span></div><div><b>${esc(d.evenement.nom||"")}</b>${d.evenement.adresse?`<div class="note">📍 ${esc(d.evenement.adresse)}</div>`:""}${co.length?`<div class="note">Avec : ${[...new Set(co)].map(esc).join(", ")}</div>`:""}${d.evenement.infos?`<div class="note" style="white-space:pre-wrap">ℹ️ ${esc(d.evenement.infos)}</div>`:""}</div><span class="mqb"><button class="btn" data-rs="${esc(d.id)}" title="Voir la feuille de route">📄 Feuille de route</button>${role()==="employe"?"":`<button class="btn" data-ics="${esc(d.id)}:${qi}" title="Ajouter à mon calendrier">📅 Calendrier</button>`}</span></div>`};
  $("#app").innerHTML=`<div class="ehead"><div><h2>Mes quarts</h2><p class="note" style="margin:2px 0 0">${up.length?`${up.length} quart${up.length>1?"s":""} à venir · ${fq(tot)} h rémunérées`:"Aucun quart à venir pour l'instant."}</p></div></div>${myCertBanner(e)}
  ${up.length?`<div class="card" style="padding:0">${up.map(card).join("")}</div>`:`<div class="card"><p class="note" style="margin:0">Regarde l'onglet « Quarts à combler » pour te rendre disponible.</p></div>`}
  ${past.length?`<details class="more" style="margin-top:12px"><summary>Quarts récents</summary><div class="card" style="padding:0;margin-top:8px">${past.map(card).join("")}</div></details>`:""}`;
