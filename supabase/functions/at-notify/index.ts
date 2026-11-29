@@ -70,7 +70,7 @@ async function run() {
   const dem = D.filter((r) => r.col === "demandes").map((r) => r.path.split("/")[1]);
   const uidsOfEmp = (id: string) => Object.entries(users).filter(([, u]: any) => u && u.emp === id).map(([k]) => k);
   const uidsOfRole = (r: string) => Object.entries(users).filter(([, u]: any) => u && u.role === r).map(([k]) => k);
-  const ADM = uidsOfRole("admin"), CPT = uidsOfRole("compta");
+  const ADM = [...new Set([...uidsOfRole("admin"), ...(cfg.ownerId ? [String(cfg.ownerId)] : [])])], CPT = uidsOfRole("compta");
 
   const { data: prefRows } = await sb.from("at_notif_prefs").select("user_id,prefs");
   const prefs: Record<string, any> = {}; (prefRows || []).forEach((p: any) => (prefs[p.user_id] = p.prefs || {}));
