@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129103636">
+<link rel="manifest" href="manifest.webmanifest?v=20261129132006">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129103636">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129132006">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129103636"></script>
-<script src="standalone.js?v=20261129103636"></script>
+<script src="config.js?v=20261129132006"></script>
+<script src="standalone.js?v=20261129132006"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1846,13 +1846,13 @@ function invStats(bars){const M=matList();if(!M.length)return"";const cv=m=>(+m.
  <div class="kvl" style="margin-top:12px"><span>Articles en rupture (0 en stock)</span><b>${zero.length}</b>${C.map(([c,o])=>`<span>${esc(c)} sous le minimum</span><b>${o.bas}</b>`).join("")}</div></div>
  </div>`}
 function projHTML(Y){const T=today(),CY=T.slice(0,4);if(Y!==CY)return"";const cm=+T.slice(5,7),mm=i=>String(i).padStart(2,"0");
- const isF=d=>d.type==="facture"&&d.statut!=="annulee"&&d.statut!=="brouillon",mon=(arr,y)=>[...Array(12)].map((_,i)=>r2(arr.filter(d=>(d.date||"").startsWith(y+"-"+mm(i+1))).reduce((a,d)=>a+(+d.sousTotal||0),0)));
+ const isF=d=>d.type==="facture"&&d.statut!=="annulee"&&d.statut!=="brouillon",mon=(arr,y)=>[...Array(12)].map((_,i)=>r2(arr.filter(d=>(d.date||"").startsWith(y+"-"+mm(i+1))).reduce((a,d)=>a+(+d.total||0),0)));
  const A=mon(S.docs.filter(isF),Y),past=[...new Set(S.docs.filter(isF).map(d=>(d.date||"").slice(0,4)).filter(y=>y&&y<Y))].sort(),HY=past.map(y=>mon(S.docs.filter(isF),y)),H=[...Array(12)].map((_,i)=>HY.length?r2(HY.reduce((a,r)=>a+r[i],0)/HY.length):0);
  const evd=d=>((d.evenement||{}).date||d.date||""),B=[...Array(12)].fill(0);
- S.docs.filter(d=>d.type==="soumission"&&statutOf(d)[0]==="acceptee"&&!factOf(d)&&evd(d).startsWith(Y)&&evd(d)>=addDays(T,-45)).forEach(d=>{const m=Math.max(cm,+evd(d).slice(5,7));B[m-1]+=+d.sousTotal||0});
- S.docs.filter(d=>d.type==="facture"&&d.statut==="brouillon"&&(evd(d).startsWith(Y)||(d.date||"").startsWith(Y))).forEach(d=>{const m=Math.max(cm,+(evd(d)||d.date).slice(5,7)||cm);B[m-1]+=+d.sousTotal||0});
+ S.docs.filter(d=>d.type==="soumission"&&statutOf(d)[0]==="acceptee"&&!factOf(d)&&evd(d).startsWith(Y)&&evd(d)>=addDays(T,-45)).forEach(d=>{const m=Math.max(cm,+evd(d).slice(5,7));B[m-1]+=+d.total||0});
+ S.docs.filter(d=>d.type==="facture"&&d.statut==="brouillon"&&(evd(d).startsWith(Y)||(d.date||"").startsWith(Y))).forEach(d=>{const m=Math.max(cm,+(evd(d)||d.date).slice(5,7)||cm);B[m-1]+=+d.total||0});
  const ytd=A.slice(0,cm-1).reduce((a,b)=>a+b,0),ytdH=H.slice(0,cm-1).reduce((a,b)=>a+b,0),g=ytdH>0&&ytd>0?Math.min(2,Math.max(.5,ytd/ytdH)):1,avgM=cm>1?ytd/(cm-1):0,hasH=HY.length>0;
- const P=[...Array(12)].map((_,i)=>{const m=i+1;if(m<cm)return A[i];const base=r2(hasH?H[i]*g:avgM);return m===cm?Math.max(r2(A[i]+B[i]),base):Math.max(r2(B[i]),base)});
+ const P=[...Array(12)].map((_,i)=>{const m=i+1;if(m<cm)return A[i];const base=r2(hasH?H[i]*g:avgM);return Math.max(r2(A[i]+B[i]),base)});
  const cum=a=>{let s=0;return a.map(v=>s=r2(s+v))},cA=cum(A).slice(0,cm),cP=cum(P),prevY=String(+Y-1),PV=mon(S.docs.filter(isF),prevY),cPV=cum(PV),hasPV=PV.some(v=>v>0);
  const real=A.reduce((a,b)=>a+b,0),proj=cP[11],conf=r2(B.reduce((a,b)=>a+b,0)),pvT=cPV[11];
  const W=720,Hh=250,L=56,R=14,Tp=14,Bt=30,mx=Math.max(1,...cP,...(hasPV?cPV:[]),...cA)*1.08,x=i=>L+(W-L-R)*i/11,y=v=>Tp+(Hh-Tp-Bt)*(1-v/mx);
@@ -1870,9 +1870,9 @@ function projHTML(Y){const T=today(),CY=T.slice(0,4);if(Y!==CY)return"";const cm
  ${cP.map((v,i)=>i>=cm-1?`<circle cx="${x(i)}" cy="${y(v)}" r="3" class="ppr-d"><title>${MO[i]} ${Y} (projection) : ${money(v)} cumulé · ${money(P[i])} ce mois${B[i]?` dont ${money(B[i])} confirmé`:""}</title></circle>`:"").join("")}
  </svg>`;
  const K2=(l,v,s,c)=>`<div class="stat ${c||""}"><b>${v}</b><span>${l}${s?`<br><small>${s}</small>`:""}</span></div>`;
- return`<h3 class="sh3"><i style="background:#1c7ed6"></i>Projection ${Y}</h3><div class="card"><div class="stats k1" style="margin-top:0">${K2("Facturé à ce jour",money(real),"avant taxes")}${K2("Projection fin "+Y,money(proj),hasPV&&pvT?`${proj>=pvT?"+":""}${Math.round((proj-pvT)/pvT*100)} % vs ${prevY} (${money(pvT)})`:"")}${K2("Confirmé à venir",money(conf),"soumissions acceptées et factures en brouillon")}${K2("Rythme vs années passées",past.length?`${g>=1?"+":""}${Math.round((g-1)*100)} %`:"–",past.length?`selon ${past.join(", ")}`:"pas encore d'historique")}</div>
+ return`<h3 class="sh3"><i style="background:#1c7ed6"></i>Projection ${Y}</h3><div class="card"><div class="stats k1" style="margin-top:0">${K2("Facturé à ce jour",money(real),"taxes incluses")}${K2("Projection fin "+Y,money(proj),hasPV&&pvT?`${proj>=pvT?"+":""}${Math.round((proj-pvT)/pvT*100)} % vs ${prevY} (${money(pvT)})`:"")}${K2("Confirmé à venir",money(conf),"soumissions acceptées et factures en brouillon")}${K2("Rythme vs années passées",past.length?`${g>=1?"+":""}${Math.round((g-1)*100)} %`:"–",past.length?`selon ${past.join(", ")}`:"pas encore d'historique")}</div>
  <div class="projw">${svg}</div><div class="projleg"><span><i class="lre"></i>Réel ${Y}</span><span><i class="lpr"></i>Projection</span>${hasPV?`<span><i class="lpv"></i>${prevY}</span>`:""}</div>
- <p class="note" style="margin:8px 0 0">Revenus cumulés avant taxes. Pour chaque mois à venir, la projection prend le plus élevé entre le montant déjà confirmé (soumissions acceptées et factures en brouillon) et ${past.length?"la moyenne des mêmes mois des années passées, ajustée au rythme actuel de l'année":"la moyenne mensuelle facturée depuis le début de l'année (pas encore d'années passées pour tenir compte des saisons)"}. Les soumissions acceptées dont l'évènement est passé depuis plus de 45 jours sans facture sont ignorées. C'est une estimation : elle se précise à mesure que les soumissions sont acceptées.</p></div>`}
+ <p class="note" style="margin:8px 0 0">Revenus cumulés, taxes incluses (même base que le total en haut à droite). Pour chaque mois à venir, la projection prend le plus élevé entre le montant déjà confirmé (soumissions acceptées et factures en brouillon) et ${past.length?"la moyenne des mêmes mois des années passées, ajustée au rythme actuel de l'année":"la moyenne mensuelle facturée depuis le début de l'année (pas encore d'années passées pour tenir compte des saisons)"}. Les soumissions acceptées dont l'évènement est passé depuis plus de 45 jours sans facture sont ignorées. C'est une estimation : elle se précise à mesure que les soumissions sont acceptées.</p></div>`}
 
 function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.docs.map(d=>(d.date||"").slice(0,4)).filter(Boolean)])].sort(),Y=S.sy&&ys.includes(S.sy)?S.sy:today().slice(0,4);S.sy=Y;const P=String(+Y-1);
  const FY=y=>S.docs.filter(d=>d.type==="facture"&&d.statut!=="annulee"&&d.statut!=="brouillon"&&(d.date||"").startsWith(y)),QY=y=>S.docs.filter(d=>d.type==="soumission"&&(d.date||"").startsWith(y));
