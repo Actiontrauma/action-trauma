@@ -1,7 +1,7 @@
 // Service worker : permet d'installer l'application et de l'ouvrir même avec une connexion faible.
 // Stratégie « réseau d'abord » : la dernière version publiée est toujours chargée quand Internet est disponible.
-const CACHE = "at-app-20261129142642";
-const SHELL = ["./", "index.html", "config.js", "standalone.js", "manifest.webmanifest", "logo.png", "icon-192.png", "icon-512.png", "pdf-lib.min.js", "jszip.min.js"];
+const CACHE = "at-app-20261129143208";
+const SHELL = ["./", "index.html", "config.js", "standalone.js", "manifest.webmanifest", "logo.png", "icon-192.png", "icon-512.png", "notif-icon.png", "badge.png", "pdf-lib.min.js", "jszip.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
 async function majPastille() { try { const n = (await self.registration.getNotifications()).length; if (self.navigator.setAppBadge) { n ? await self.navigator.setAppBadge(n) : await self.navigator.clearAppBadge(); } } catch (e) {} }
 self.addEventListener("push", e => {
   let m = {}; try { m = e.data ? e.data.json() : {}; } catch (x) { m = { title: "Action Trauma", body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(m.title || "Action Trauma", { body: m.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: m.tag || undefined, renotify: !!m.tag, data: { url: m.url || "#accueil" } }).then(majPastille));
+  e.waitUntil(self.registration.showNotification(m.title || "Action Trauma", { body: m.body || "", icon: "notif-icon.png", badge: "badge.png", tag: m.tag || undefined, renotify: !!m.tag, data: { url: m.url || "#accueil" } }).then(majPastille));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
