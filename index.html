@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261128153227">
+<link rel="manifest" href="manifest.webmanifest?v=20261129103137">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261128153227">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129103137">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261128153227"></script>
-<script src="standalone.js?v=20261128153227"></script>
+<script src="config.js?v=20261129103137"></script>
+<script src="standalone.js?v=20261129103137"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1418,7 +1418,7 @@ function factOf(s){if(!s)return null;let f=s.factureId?S.docs.find(x=>x.id===s.f
 function evList(){const lim=addDays(today(),-7);return S.docs.filter(d=>d.type==="soumission"&&statutOf(d)[0]==="acceptee"&&(!d.importe||(d.evenement.date||d.date)>=lim)).map(s=>({s,f:factOf(s)})).filter(({s,f})=>!f||f.statut==="brouillon").concat(S.docs.filter(d=>d.type==="facture"&&d.statut==="brouillon"&&!d.sourceId).map(f=>({s:null,f}))).sort((a,b)=>{const t=Date.parse(today()),d=x=>{const i=x.s||x.f,v=(i.evenement&&i.evenement.date)||"";return v?Math.abs(Date.parse(v)-t):9e15};return d(a)-d(b)||(b.f||b.s).numero-(a.f||a.s).numero})}
 function renderEvents(){if(S.evTab==="arch")return renderArch();if(S.evTab==="cal")return renderCal();const L=evList(),TD=today(),TM=addDays(TD,1),isTod=x=>evDaysOf(x.s||x.f).some(j=>j.date===TD),isTom=x=>evDaysOf(x.s||x.f).some(j=>j.date===TM),
   tdy=L.filter(x=>isTod(x)&&!(x.f&&x.f.termine)),todo=L.filter(x=>(!x.f||!x.f.termine)&&!isTod(x)),done=L.filter(x=>x.f&&x.f.termine);
- const row=({s,f})=>{const i=s||f;return`<div class="evrow" ${s?`data-ev="${esc(s.id)}"`:`data-evf="${esc(f.id)}"`} tabindex="0"><span class="num ${s?"s":"f"}">${label(i)}</span><div class="tc"><div class="t"><b>${esc(i.evenement.nom||"(sans titre)")}</b></div><div class="c note"><span class="dm">${i.evenement.date?fdate(i.evenement.date):`<b class="tbd">Date à confirmer</b>`} · </span>${hrsTBD(i)?`<b class="tbd">Heures à confirmer</b> · `:""}${esc(i.client.entreprise||"")}${i.evenement.adresse?" · "+esc(i.evenement.adresse):""}</div></div><span class="date ed">${isTod({s,f})?`<span class="pill evtd">Aujourd'hui</span>`:isTom({s,f})?`<span class="pill evtm">Demain</span>`:i.evenement.date?fdate(i.evenement.date):`<b class="tbd">À confirmer</b>`}</span><span class="sp" style="text-align:right">${role()==="admin"&&f&&f.id&&talSB()&&talsOfFac(f.id).length?`<button class="btn tbtn" data-evtal="${esc(f.id)}" title="Voir les talons de paie">👁 Talons ${talsOfFac(f.id).length}</button> `:""}${f&&f.termine?`<span class="pill st-payee">Terminé</span>`:evEnd(i)<TD&&evNoHrs({s,f})?`<span class="pill nohp">⚠ Aucune heure entrée</span>`:(s&&(s.heures||[]).length)||(f&&(f.heures||[]).length)?`<span class="pill st-encours">Heures en cours</span>`:`<span class="pill st-envoyee">Heures à entrer</span>`}</span></div>`};
+ const row=({s,f})=>{const i=s||f;return`<div class="evrow" ${s?`data-ev="${esc(s.id)}"`:`data-evf="${esc(f.id)}"`} tabindex="0"><span class="num ${s?"s":"f"}">${label(i)}</span><div class="tc"><div class="t"><b>${esc(i.evenement.nom||"(sans titre)")}</b></div><div class="c note"><span class="dm">${i.evenement.date?fdate(i.evenement.date):`<b class="tbd">Date à confirmer</b>`} · </span>${hrsTBD(i)?`<b class="tbd">Heures à confirmer</b> · `:""}${esc(i.client.entreprise||"")}${i.evenement.adresse?" · "+esc(i.evenement.adresse):""}</div></div><span class="date ed">${isTod({s,f})?`<span class="pill evtd">Aujourd'hui</span>`:isTom({s,f})?`<span class="pill evtm">Demain</span>`:i.evenement.date?fdate(i.evenement.date):`<b class="tbd">À confirmer</b>`}</span><span class="sp" style="text-align:right">${role()==="admin"&&f&&f.id&&talSB()&&talsOfFac(f.id).length?`<button class="btn tbtn" data-evtal="${esc(f.id)}" title="Voir les talons de paie">👁 Talons ${talsOfFac(f.id).length}</button> `:""}${f&&f.termine?`<span class="pill st-payee">Terminé</span>`:evEnd(i)<TD&&evNoHrs({s,f})?`<span class="pill nohp">⚠ Aucune heure entrée</span>`:!evNoHrs({s,f})?`<span class="pill st-encours">Heures en cours</span>`:`<span class="pill st-envoyee">Heures à entrer</span>`}</span></div>`};
  $("#app").innerHTML=`<div class="ehead"><div><h2>Évènements</h2></div>${role()==="admin"?`<button class="btn p" id="evNew">+ Évènement</button>`:""}</div>${evTabs()}
  ${tdy.length?`<div class="card evtoday"><h3><span class="evdot" aria-hidden="true"></span>Aujourd'hui <span class="note">${tdy.length}</span></h3>${tdy.map(x=>{const i=x.s||x.f,j=evDaysOf(i).find(j=>j.date===TD);return`<p class="evtline">${esc(i.evenement.nom||"(sans titre)")}${evHrs(j)?" · "+esc(evHrs(j)):""}${i.evenement.adresse?" · "+esc(i.evenement.adresse):""}${i.evenement.infos?`<br><span class="note">${esc(i.evenement.infos)}</span>`:""}</p>`}).join("")}<div class="list">${tdy.map(row).join("")}</div></div>`:""}
  ${noHrsCard(true)}
