@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129132006">
+<link rel="manifest" href="manifest.webmanifest?v=20261129132208">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129132006">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129132208">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129132006"></script>
-<script src="standalone.js?v=20261129132006"></script>
+<script src="config.js?v=20261129132208"></script>
+<script src="standalone.js?v=20261129132208"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -707,7 +707,7 @@ function routeSheet(d,det){const e=d.evenement||{},o=orgById(docOrgId(d)),ct=o&&
  const sec=(t,h)=>h?`<section><h4>${t}</h4>${h}</section>`:"";
  const body=`<div class="rs"><div class="rshd"><img src="${esc(cfg().logo||($("#hLogo")||{}).src||"")}" alt="" onerror="this.remove()"><div><div class="note">${det?"Évènement":"Feuille de route"} · ${label(d)}</div><h2>${esc(e.nom||"(sans titre)")}</h2><div>${days.length?days.map(x=>dLong(x)).join(" · "):fdate(e.date||d.date)}</div></div></div>
  ${sec("Lieu",e.adresse?`<p>📍 ${esc(e.adresse)} <a class="nopr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.adresse)}" target="_blank" rel="noopener">Ouvrir dans Maps</a></p>`:`<p class="note">Adresse à confirmer.</p>`)}
- ${sec("Client",`<p><b>${esc(d.client.entreprise||"")}</b>${d.client.contact?`<br>${esc(d.client.contact)}`:""}${ct&&ct.tel?` · <a href="tel:${esc(ct.tel)}">${esc(ct.tel)}</a>`:""}${d.client.courriel?`<br>${esc(d.client.courriel)}`:""}</p>`)}
+ ${role()==="employe"?"":sec("Client",`<p><b>${esc(d.client.entreprise||"")}</b>${d.client.contact?`<br>${esc(d.client.contact)}`:""}${ct&&ct.tel?` · <a href="tel:${esc(ct.tel)}">${esc(ct.tel)}</a>`:""}${d.client.courriel?`<br>${esc(d.client.courriel)}`:""}</p>`)}
  ${sec("Informations pertinentes",e.infos?`<p style="white-space:pre-wrap">${esc(e.infos)}</p>`:"")}
  ${sec("Horaire et équipe",Q.length?`${chef?`<p>Chef d'équipe : <b>${esc(empName(chef))}</b></p>`:""}<table class="rst"><thead><tr><th>Jour</th><th>Heures</th><th>Poste</th><th>Équipe</th></tr></thead><tbody>${Q.map(q=>`<tr><td>${q.date?dLong(q.date):"?"}</td><td>${q.debut?nfH(q.debut):"?"} à ${q.fin?nfH(q.fin):"?"}</td><td>${+q.nb||1} ${QLAB[q.cat]||""}${q.benev?" (bénévole)":""}</td><td>${qSlots(q).map(id=>id?esc(empName(id)):`<i class="note">À combler</i>`).join("<br>")}</td></tr>`).join("")}</tbody></table>`:`<p class="note">Aucun quart entré.</p>`)}
  ${staff&&team.some(t=>t.tel)?sec("Téléphones de l'équipe",`<p>${team.map(t=>`${esc(t.nom)}${t.tel?` : <a href="tel:${esc(t.tel)}">${esc(t.tel)}</a>`:""}`).join("<br>")}</p>`):""}
