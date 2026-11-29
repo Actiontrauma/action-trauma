@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129140223">
+<link rel="manifest" href="manifest.webmanifest?v=20261129140710">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129140223">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129140710">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129140223"></script>
-<script src="standalone.js?v=20261129140223"></script>
+<script src="config.js?v=20261129140710"></script>
+<script src="standalone.js?v=20261129140710"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -890,7 +890,7 @@ function convert(){const s=finalize(S.edit);if(!docOrgId(s)){toast("Choisis une 
  const f=JSON.parse(JSON.stringify(s));Object.assign(f,{id:null,type:"facture",numero:nextNum("facture"),date:today(),taxes:true,statut:"brouillon",sourceId:s.id||null,factureId:null,importe:false,notes:"",heures:[],orgId:docOrgId(s),echeance:addDays(today(),cfg().delai)});
  if(!s.id){toast("Enregistre la soumission avant de la convertir.");return}
  S.edit=f;render();scrollTo(0,0);toast("Facture créée à partir de "+label(s)+". Ajuste les heures réelles puis enregistre.")}
-function fail(e){if(e&&e.code==="readonly")return;console.error(e);if(e&&e.code==="invalid_argument")toast("Tu n'as pas la permission de modifier ces données.");else if(e&&e.code==="quota_exceeded")toast("Espace plein : supprime d'anciens documents.");else toast("Erreur d'enregistrement. Réessaie dans un instant.")}
+function fail(e){if(e&&e.code==="readonly")return;console.error(e);if(e&&e.code==="invalid_argument")toast("Tu n'as pas la permission de modifier ces données.");else if(e&&e.code==="quota_exceeded")toast("Espace plein : supprime d'anciens documents.");else toast(e&&e.message&&!/^(fetch|load failed)/i.test(e.message)?("Erreur : "+e.message):"Erreur d'enregistrement. Réessaie dans un instant.")}
 
 /* ---------- heures ---------- */
 function pt(s){s=String(s||"").trim().toLowerCase().replace("h",":");if(!s)return NaN;if(s.includes(":")){const[h,m]=s.split(":");return(+h||0)+(+m||0)/60}return parseFloat(s.replace(",","."))}
@@ -1957,7 +1957,7 @@ async function bindNotif(){const card=$("#ntCard");if(!card)return;const sb=wind
   dev.innerHTML=sub?`<div class="ntok">✓ Activées sur cet appareil</div><div class="actions" style="margin-top:8px"><button class="btn" id="ntTest">Envoyer une notification test</button><button class="btn g" id="ntOff">Désactiver sur cet appareil</button></div>`:`<p class="note" style="margin:0 0 8px">Les notifications ne sont pas activées sur cet appareil.</p><button class="btn p" id="ntOn">Activer les notifications sur cet appareil</button>`;
   if($("#ntOn"))$("#ntOn").onclick=async()=>{if(S.preview){toast("Aperçu : rien n'est enregistré.");return}const b=$("#ntOn");b.disabled=true;try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Notifications refusées.");draw();return}
     const {data:c}=await sb.from("at_docs").select("data").eq("path","config/push").maybeSingle();const pub=c&&c.data&&c.data.vapidPublic;if(!pub)throw{message:"Les notifications ne sont pas encore activées : la fonction d'envoi doit être déployée dans Supabase."};
-    const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)}),j=s.toJSON();const {error}=await sb.rpc("at_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;toast("Notifications activées");draw();sb.functions.invoke(NOTIF_FN,{body:{action:"test"}}).catch(()=>{})}catch(e){b.disabled=false;fail(e)}};
+    let s=await reg.pushManager.getSubscription();if(s&&s.options&&s.options.applicationServerKey){const k=new Uint8Array(s.options.applicationServerKey),n=b64u(pub);if(k.length!==n.length||k.some((v,i)=>v!==n[i])){await s.unsubscribe();s=null}}try{if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)})}catch(x){throw{message:"l'appareil a refusé l'abonnement ("+(x&&x.message||x)+")"}}const j=s.toJSON();const {error}=await sb.rpc("at_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;toast("Notifications activées");draw();sb.functions.invoke(NOTIF_FN,{body:{action:"test"}}).catch(()=>{})}catch(e){b.disabled=false;fail(e)}};
   if($("#ntOff"))$("#ntOff").onclick=async()=>{try{await sb.rpc("at_push_unsubscribe",{p_endpoint:sub.endpoint});await sub.unsubscribe();toast("Désactivées sur cet appareil");draw()}catch(e){fail(e)}};
   if($("#ntTest"))$("#ntTest").onclick=async()=>{const b=$("#ntTest");b.disabled=true;try{const {data,error}=await sb.functions.invoke(NOTIF_FN,{body:{action:"test"}});if(error)throw error;toast(data&&data.envoyes?"Notification envoyée":"Aucun appareil trouvé : désactive puis réactive.")}catch(e){fail(e)}b.disabled=false}};
  draw()}
