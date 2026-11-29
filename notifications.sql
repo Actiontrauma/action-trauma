@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Action Trauma : notifications (tables, accès, envoi automatique)
---  À exécuter APRÈS avoir déployé la fonction « at-notify ».
+--  À exécuter APRÈS avoir déployé la fonction d'envoi (slug « smooth-task »).
 --  Supabase > SQL Editor > Run. Peut être relancé.
 -- =====================================================================
 create extension if not exists pg_net;
@@ -64,7 +64,7 @@ grant execute on function public.at_push_subscribe(text, text, text), public.at_
 -- Vérification automatique toutes les 2 minutes
 select cron.schedule('at-notify', '*/2 * * * *', $$
   select net.http_post(
-    url := 'https://juhnkuxxzomaramxmuik.supabase.co/functions/v1/at-notify',
+    url := 'https://juhnkuxxzomaramxmuik.supabase.co/functions/v1/smooth-task',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron', (select v from public.at_notif_secret where k = 'cron')),
     body := '{"action":"run"}'::jsonb)
 $$);

@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129135832">
+<link rel="manifest" href="manifest.webmanifest?v=20261129140223">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129135832">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129140223">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129135832"></script>
-<script src="standalone.js?v=20261129135832"></script>
+<script src="config.js?v=20261129140223"></script>
+<script src="standalone.js?v=20261129140223"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1933,6 +1933,7 @@ function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.doc
 
 /* ---------- paramètres ---------- */
 /* ---------- notifications ---------- */
+const NOTIF_FN="smooth-task";
 const NOTIF_TYPES={
  emp_assign:"Quand on me cédule sur un quart (ou qu'on m'en retire)",emp_combler:"Nouveau quart à combler pour lequel je suis qualifié",emp_veille:"Rappel la veille de mes quarts",emp_talon:"Mon talon de paie est déposé",emp_cert:"Ma carte de compétence expire bientôt",
  chef_heures:"Le soir de l'évènement : entrer les heures de l'équipe",
@@ -1955,10 +1956,10 @@ async function bindNotif(){const card=$("#ntCard");if(!card)return;const sb=wind
   if(perm==="denied"){dev.innerHTML=`<p class="note due" style="margin:0">Les notifications sont bloquées pour cette application dans les réglages de l'appareil ou du navigateur. Autorise-les là, puis reviens ici.</p>`;return}
   dev.innerHTML=sub?`<div class="ntok">✓ Activées sur cet appareil</div><div class="actions" style="margin-top:8px"><button class="btn" id="ntTest">Envoyer une notification test</button><button class="btn g" id="ntOff">Désactiver sur cet appareil</button></div>`:`<p class="note" style="margin:0 0 8px">Les notifications ne sont pas activées sur cet appareil.</p><button class="btn p" id="ntOn">Activer les notifications sur cet appareil</button>`;
   if($("#ntOn"))$("#ntOn").onclick=async()=>{if(S.preview){toast("Aperçu : rien n'est enregistré.");return}const b=$("#ntOn");b.disabled=true;try{const p=await Notification.requestPermission();if(p!=="granted"){toast("Notifications refusées.");draw();return}
-    const {data:c}=await sb.from("at_docs").select("data").eq("path","config/push").maybeSingle();const pub=c&&c.data&&c.data.vapidPublic;if(!pub)throw{message:"Les notifications ne sont pas encore activées : la fonction « at-notify » doit être déployée dans Supabase."};
-    const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)}),j=s.toJSON();const {error}=await sb.rpc("at_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;toast("Notifications activées");draw();sb.functions.invoke("at-notify",{body:{action:"test"}}).catch(()=>{})}catch(e){b.disabled=false;fail(e)}};
+    const {data:c}=await sb.from("at_docs").select("data").eq("path","config/push").maybeSingle();const pub=c&&c.data&&c.data.vapidPublic;if(!pub)throw{message:"Les notifications ne sont pas encore activées : la fonction d'envoi doit être déployée dans Supabase."};
+    const s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)}),j=s.toJSON();const {error}=await sb.rpc("at_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});if(error)throw error;toast("Notifications activées");draw();sb.functions.invoke(NOTIF_FN,{body:{action:"test"}}).catch(()=>{})}catch(e){b.disabled=false;fail(e)}};
   if($("#ntOff"))$("#ntOff").onclick=async()=>{try{await sb.rpc("at_push_unsubscribe",{p_endpoint:sub.endpoint});await sub.unsubscribe();toast("Désactivées sur cet appareil");draw()}catch(e){fail(e)}};
-  if($("#ntTest"))$("#ntTest").onclick=async()=>{const b=$("#ntTest");b.disabled=true;try{const {data,error}=await sb.functions.invoke("at-notify",{body:{action:"test"}});if(error)throw error;toast(data&&data.envoyes?"Notification envoyée":"Aucun appareil trouvé : désactive puis réactive.")}catch(e){fail(e)}b.disabled=false}};
+  if($("#ntTest"))$("#ntTest").onclick=async()=>{const b=$("#ntTest");b.disabled=true;try{const {data,error}=await sb.functions.invoke(NOTIF_FN,{body:{action:"test"}});if(error)throw error;toast(data&&data.envoyes?"Notification envoyée":"Aucun appareil trouvé : désactive puis réactive.")}catch(e){fail(e)}b.disabled=false}};
  draw()}
 function appBadge(){try{if(!navigator.setAppBadge||S.preview)return;const r=role();let n=0;if(r==="admin")n=evPastNoHrs().length+talonNew().length+Object.keys(S.dem||{}).filter(id=>!((S.acces||{}).users||{})[id]).length;else if(r==="compta")n=doneNew().length+evPastNoHrs().length;else if(r==="chef"||r==="employe"){const me=myEmp();n=allQuarts().filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOk(me,x.q)).length}n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go){try{const h=new URL(e.data.go).hash;if(h&&h!==location.hash)location.hash=h}catch(x){}}});
