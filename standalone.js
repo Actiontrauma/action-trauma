@@ -179,8 +179,10 @@ window.AT_SA={
    <div><label for="nu-m">Courriel (sert à se connecter)</label><input id="nu-m" type="email" autocomplete="off"></div>
    <div><label for="nu-p">Mot de passe</label><input id="nu-p" type="text" autocomplete="off" placeholder="8 caractères minimum"></div>
   </div><div class="actions" style="margin-top:12px;justify-content:flex-end"><button class="btn p" id="nu-ok">Créer le compte</button></div>
-  <div id="nu-done" style="margin-top:12px">${window.AT_SA._done||""}</div></div>`,
+  <div id="nu-done" style="margin-top:12px">${window.AT_SA._done||""}</div>
+  <div class="nu-link"><label for="nu-url">Lien de l'application à envoyer aux employés</label><div class="nu-lrow"><input id="nu-url" readonly value="${location.origin+location.pathname}" onclick="this.select()"><button class="btn" id="nu-copy" type="button">Copier le lien</button></div><p class="note" style="margin:4px 0 0">L'employé ouvre ce lien, se connecte avec le courriel et le mot de passe que tu lui as créés, puis peut installer l'application sur son téléphone ou son ordinateur.</p></div></div>`,
  bindUsers:({A,en,toast,fail,ask,setEmpChef,saveRoles})=>{
+  const cp=document.getElementById("nu-copy");if(cp)cp.onclick=async()=>{const u=document.getElementById("nu-url");try{await navigator.clipboard.writeText(u.value);toast("Lien copié")}catch(err){u.select();try{document.execCommand("copy");toast("Lien copié")}catch(e2){toast("Sélectionne le lien et copie-le")}}};
   const e=document.getElementById("nu-e");if(!e)return;
   e.onchange=()=>{const o=e.selectedOptions[0];const m=document.getElementById("nu-m");if(o&&o.dataset.mail&&!m.value)m.value=o.dataset.mail;const x=e.value==="__ext";document.getElementById("nu-nw").style.display=x?"":"none";const r=document.getElementById("nu-r");[...r.options].forEach(op=>op.disabled=x&&(op.value==="employe"||op.value==="chef"));if(x&&(r.value==="employe"||r.value==="chef"))r.value="compta";if(x)document.getElementById("nu-n").focus()};
   document.getElementById("nu-ok").onclick=async ev=>{const ext=e.value==="__ext",nom=(document.getElementById("nu-n").value||"").trim(),emp=ext?"":e.value,role=document.getElementById("nu-r").value,email=document.getElementById("nu-m").value.trim().toLowerCase(),pw=document.getElementById("nu-p").value;
