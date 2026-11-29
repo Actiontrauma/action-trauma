@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261129143208">
+<link rel="manifest" href="manifest.webmanifest?v=20261129145120">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129143208">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261129145120">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261129143208"></script>
-<script src="standalone.js?v=20261129143208"></script>
+<script src="config.js?v=20261129145120"></script>
+<script src="standalone.js?v=20261129145120"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -651,7 +651,7 @@ function renderAccueil(){const rl=role(),t=today(),y=t.slice(0,4),me=myEmp(),emp
   T.push(tile("cfact","🧾",S.docs.filter(d=>d.type==="facture"&&d.statut!=="annulee"&&d.statut!=="brouillon"&&(d.date||"").startsWith(y)).length,`Factures émises en ${y}`,""));
   lists=noHrsCard(false)+`<div class="card"><h3 style="margin-top:0">Prochains évènements</h3>${up.length?`<div class="dls">${up.map(x=>evRow(x,true)).join("")}</div>`:`<p class="note">Aucun évènement à venir.</p>`}</div>`+(dn.length?`<div class="card"><h3 style="margin-top:0">Évènements terminés récemment</h3><ul style="margin:0;padding-left:18px">${dn.slice(0,20).map(d=>`<li><a href="#" data-rsd="${esc(d.id)}"><b>${esc(d.evenement.nom||"")}</b></a> · ${fdate(evStart(d))} · facture ${label(d)}</li>`).join("")}</ul></div>`:"");
  }else{ // chef et employé
-  const mine=Q.filter(x=>qSlots(x.q).includes(me)),nxt=mine[0],comb=Q.filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOk(me,x.q)),myPay=r2(PR.filter(r=>r.h.emp===me).reduce((a,r)=>a+payOf(r.h,yearOf(r.d)),0));
+  const mine=Q.filter(x=>qSlots(x.q).includes(me)),nxt=mine[0],comb=Q.filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOkCb(me,x.q)),myPay=r2(PR.filter(r=>r.h.emp===me).reduce((a,r)=>a+payOf(r.h,yearOf(r.d)),0));
   T.push(tile("mesquarts","📅",mine.length,"Mes quarts à venir",nxt?`Prochain : ${dLong(nxt.q.date)}`:""));
   T.push(tile("combler","🙋",comb.length,"Quarts à combler",comb.length?"pour lesquels tu es qualifié":"",comb.length?"warn":""));
   if(rl==="chef"&&late.length)T.push(tile("evenements","⏱",late.length,"Évènements passés à compléter","Entrer les heures","alert"));
@@ -1271,6 +1271,8 @@ function slotOpts(q,j){const S0=qSlots(q),cur=S0[j],taken=new Set(S0.filter((x,k
  const dt=q.date||today(),E=(cfg().employes||[]).filter(e=>(e.actif!==false&&(qOk(e.id,q)||qOkRaw(e,q))&&!taken.has(e.id))||e.id===cur).sort((a,b)=>(dispo.has(b.id)-dispo.has(a.id))||(cardExp(a,dt)-cardExp(b,dt))||a.nom.localeCompare(b.nom,"fr"));
  return`<option value="">À combler</option>`+E.map(e=>{const x=cardExp(e,dt);return`<option value="${esc(e.id)}" ${e.id===cur?"selected":""} ${x?'class="optexp" style="color:#c92a2a;font-weight:600"':""}>${dispo.has(e.id)?"★ ":""}${esc(e.nom)}${x?" (carte échue)":e.id===cur&&!qOk(e.id,q)?" (compétence non valide)":""}</option>`}).join("")}
 const cardExp=(e,d)=>(e.comp||[]).some(c=>certSt(e,c,d)==="exp");
+const qOkNow=(id,q)=>{const c=empCats(id,today());return !!(c&&c.has(q.cat))};
+const qOkCb=(id,q)=>id==="__apercu"||qOk(id,q)||qOkNow(id,q);
 function qOkRaw(e,q){const o=new Set(["gestion"]);(e.comp||[]).forEach(c=>{if(COMPCAT[c])o.add(COMPCAT[c])});if(o.has("pr")||o.has("pro"))o.add("ps");return o.has(q.cat)}
 function slotsHTML(q,attr){const S0=qSlots(q);return`<div class="qas">${S0.map((x,j)=>`<select ${attr}="${j}" class="${x?"":"open"} ${x&&empById(x)&&cardExp(empById(x),q.date||today())?"selexp":""}" aria-label="Personne ${j+1}">${slotOpts(q,j)}</select>`).join("")}${(q.dispo||[]).length?`<span class="note">★ disponible : ${q.dispo.map(id=>esc((empById(id)||{}).nom||"?")).join(", ")}</span>`:""}</div>`}
 /* tous les quarts des évènements acceptés (et des évènements sans soumission) */
@@ -1303,9 +1305,9 @@ function renderMesQuarts(){const me=myEmp()||(S.preview?"__apercu":""),e=empById
   try{await S.dl.save({filename:`Quart ${q.date} ${(d.evenement.nom||"").replace(/[\\/:*?"<>|]/g,"")}.ics`,data:new Blob([ics],{type:"text/calendar"})});toast("Fichier calendrier enregistré : ouvre-le pour l'ajouter")}catch(e){if(!(e&&e.code==="declined"))fail(e)}})}
 /* --- onglet Quarts à combler --- */
 function renderCombler(){const me=myEmp()||(S.preview?"__apercu":""),e=empById(me)||(me==="__apercu"?{id:me,nom:ROLES[S.preview]||"Employé"}:null);if(!e){$("#app").innerHTML=`<div class="ehead"><h2>Quarts à combler</h2></div><div class="card"><p class="note" style="margin:0">${S.preview?"Aperçu générique : cette session n'est reliée à aucun employé, elle n'a donc aucune donnée personnelle. Pour voir celle d'une personne, utilise son bouton 👁 dans l'onglet Utilisateurs.":"Aucun employé n'est associé à ton compte."}</p></div>`;return}
- const L=allQuarts().filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOk(me,x.q));
+ const L=allQuarts().filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOkCb(me,x.q));
  $("#app").innerHTML=`<div class="ehead"><div><h2>Quarts à combler</h2><p class="note" style="margin:2px 0 0">Les quarts encore libres pour lesquels tes compétences sont valides. Indique ta disponibilité : un administrateur confirmera l'attribution.</p></div></div>
- ${L.length?`<div class="card" style="padding:0">${L.map(({d,qi,q})=>{const on=(q.dispo||[]).includes(me),n=qSlots(q).filter(s=>!s).length;return`<div class="mq"><div class="mqd"><b>${dLong(q.date)}</b></div><div class="mqt">${qLine(q)} <span class="note">(${fq(r2(qDur(q)))} h) · ${n} place${n>1?"s":""}</span></div><div><b>${esc(d.evenement.nom||"")}</b>${d.evenement.adresse?`<div class="note">📍 ${esc(d.evenement.adresse)}</div>`:""}</div><button class="btn ${on?"p":""}" data-dsp="${esc(d.id)}:${qi}">${on?"✓ Disponible":"Je suis disponible"}</button></div>`}).join("")}</div>`:`<div class="card"><p class="note" style="margin:0">Aucun quart à combler pour l'instant.</p></div>`}`;
+ ${L.length?`<div class="card" style="padding:0">${L.map(({d,qi,q})=>{const on=(q.dispo||[]).includes(me),n=qSlots(q).filter(s=>!s).length;return`<div class="mq"><div class="mqd"><b>${dLong(q.date)}</b></div><div class="mqt">${qLine(q)} <span class="note">(${fq(r2(qDur(q)))} h) · ${n} place${n>1?"s":""}</span></div><div><b>${esc(d.evenement.nom||"")}</b>${d.evenement.adresse?`<div class="note">📍 ${esc(d.evenement.adresse)}</div>`:""}${me!=="__apercu"&&!qOk(me,q)?`<div class="note due">⚠ Ta carte sera échue à cette date : renouvelle-la avant l'évènement.</div>`:""}</div><button class="btn ${on?"p":""}" data-dsp="${esc(d.id)}:${qi}">${on?"✓ Disponible":"Je suis disponible"}</button></div>`}).join("")}</div>`:`<div class="card"><p class="note" style="margin:0">Aucun quart à combler pour l'instant.</p></div>`}`;
  document.querySelectorAll("[data-dsp]").forEach(b=>b.onclick=async()=>{const[id,qi]=b.dataset.dsp.split(":"),d=S.docs.find(x=>x.id===id);let on=false;if(window.AT_sb&&!S.preview&&(role()==="employe"||role()==="chef")){b.disabled=true;const {data,error}=await window.AT_sb.rpc("at_toggle_dispo",{p_path:"docs/"+id,p_qi:+qi});b.disabled=false;if(error){if(/function|schema cache/i.test(error.message||"")){if(!await saveQuart(d,+qi,q=>{const s=new Set(q.dispo||[]);if(s.has(me))s.delete(me);else{s.add(me);on=true}q.dispo=[...s]}))return}else{fail(error);return}}else on=!!data}else if(!await saveQuart(d,+qi,q=>{const s=new Set(q.dispo||[]);if(s.has(me))s.delete(me);else{s.add(me);on=true}q.dispo=[...s]}))return;toast(on?"Disponibilité envoyée":"Disponibilité retirée")})}
 /* --- onglet Ma fiche --- */
 function renderMaFiche(){renderMoi();const tmp=document.createElement("div");tmp.innerHTML=$("#app").innerHTML;const h=tmp.querySelector(".ehead");const sub=h?(h.querySelector(".note")||{}).textContent||"":"";if(h)h.remove();const stats=tmp.innerHTML;
@@ -1963,7 +1965,7 @@ async function bindNotif(){const card=$("#ntCard");if(!card)return;const sb=wind
   if($("#ntTest"))$("#ntTest").onclick=async()=>{const b=$("#ntTest");b.disabled=true;try{const {data,error}=await sb.functions.invoke(NOTIF_FN,{body:{action:"test"}});if(error)throw error;toast(data&&data.envoyes?"Notification envoyée":"Aucun appareil trouvé : désactive puis réactive.")}catch(e){fail(e)}b.disabled=false}};
  draw()}
 async function pushSync(){try{if(S.preview||!window.AT_sb||!pushOK()||Notification.permission!=="granted")return;const reg=await navigator.serviceWorker.getRegistration();const s=reg&&await reg.pushManager.getSubscription();if(!s)return;const j=s.toJSON();await window.AT_sb.rpc("at_push_subscribe",{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})}catch(e){}}
-function appBadge(){try{if(!navigator.setAppBadge||S.preview)return;const r=role();let n=0;if(r==="admin")n=evPastNoHrs().length+talonNew().length+Object.keys(S.dem||{}).filter(id=>!((S.acces||{}).users||{})[id]).length;else if(r==="compta")n=doneNew().length+evPastNoHrs().length;else if(r==="chef"||r==="employe"){const me=myEmp();n=allQuarts().filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOk(me,x.q)).length}n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
+function appBadge(){try{if(!navigator.setAppBadge||S.preview)return;const r=role();let n=0;if(r==="admin")n=evPastNoHrs().length+talonNew().length+Object.keys(S.dem||{}).filter(id=>!((S.acces||{}).users||{})[id]).length;else if(r==="compta")n=doneNew().length+evPastNoHrs().length;else if(r==="chef"||r==="employe"){const me=myEmp();n=allQuarts().filter(x=>qSlots(x.q).some(s=>!s)&&!qSlots(x.q).includes(me)&&qOkCb(me,x.q)).length}n?navigator.setAppBadge(n):navigator.clearAppBadge()}catch(e){}}
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go){try{const h=new URL(e.data.go).hash;if(h&&h!==location.hash)location.hash=h}catch(x){}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(r=>r&&r.getNotifications().then(L=>L.forEach(n=>n.close()))).catch(()=>{})});
 

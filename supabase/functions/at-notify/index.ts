@@ -101,8 +101,8 @@ async function run() {
         if (H >= 17 && q.date === addDays(T, 1)) add(`veille:${d.id}:${qi}:${id}:${q.date}`, "emp_veille", uidsOfEmp(id), `Demain : ${nom}`, line, "#mesquarts");
       });
       if (S.some((x) => !x) && !q.benev) {
-        E.filter((x) => x.actif !== false && !S.includes(x.id) && cats(x, q.date).has(q.cat)).forEach((x) =>
-          add(`combler:${d.id}:${qi}:${x.id}`, "emp_combler", uidsOfEmp(x.id), "Nouveau quart à combler", `${nom} — ${line}`, "#combler"));
+        E.filter((x) => x.actif !== false && !S.includes(x.id) && (cats(x, q.date).has(q.cat) || cats(x, T).has(q.cat))).forEach((x) =>
+          add(`combler:${d.id}:${qi}:${x.id}`, "emp_combler", uidsOfEmp(x.id), "Nouveau quart à combler", `${nom} — ${line}${cats(x, q.date).has(q.cat) ? "" : " · ⚠ ta carte sera échue à cette date : renouvelle-la avant"}`, "#combler"));
         const dd = daysBetween(T, q.date), vides = S.filter((x) => !x).length;
         if (H >= 8 && dd <= 7 && dd > 2) add(`c7:${d.id}:${qi}`, "adm_combler", ADM, `Quart à combler dans ${dd} jours`, `${nom} — ${line} · ${vides} place${vides > 1 ? "s" : ""} libre${vides > 1 ? "s" : ""}`, "#quarts");
         if (H >= 8 && dd <= 2) add(`c2:${d.id}:${qi}`, "adm_combler", ADM, dd === 0 ? "Quart à combler aujourd'hui" : `Quart à combler dans ${dd} jour${dd > 1 ? "s" : ""}`, `${nom} — ${line} · ${vides} place${vides > 1 ? "s" : ""} libre${vides > 1 ? "s" : ""}`, "#quarts");
