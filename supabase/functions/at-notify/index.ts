@@ -35,7 +35,8 @@ async function keys() {
     const k = webpush.generateVAPIDKeys(); pub = k.publicKey; priv = k.privateKey;
     await sb.from("at_notif_secret").upsert([{ k: "vapid_public", v: pub }, { k: "vapid_private", v: priv }]);
   }
-  await sb.from("at_docs").upsert({ path: "config/push", col: "config", data: { vapidPublic: pub }, updated_at: new Date().toISOString() });
+  const { error: perr } = await sb.from("at_docs").upsert({ path: "config/push", col: "config", data: { vapidPublic: pub }, updated_at: new Date().toISOString() });
+  if (perr) throw new Error("Clé publique non enregistrée : " + perr.message);
   webpush.setVapidDetails("mailto:evenement@actiontrauma.ca", pub, priv);
 }
 
@@ -56,7 +57,8 @@ async function sendTo(uids: string[], msg: { title: string; body: string; url?: 
 
 async function run() {
   const { date: T, hour: H } = nowTZ();
-  const { data: rows } = await sb.from("at_docs").select("path,col,data");
+  const { data: rows, error: rerr } = await sb.from("at_docs").select("path,col,data");
+  if (rerr) throw new Error("Lecture des données impossible : " + rerr.message);
   const D = (rows || []) as any[];
   const cfg = D.find((r) => r.path === "config/entreprise")?.data || {};
   const users = (D.find((r) => r.path === "acces/roles")?.data || {}).users || {};

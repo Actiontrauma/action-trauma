@@ -38,7 +38,7 @@ insert into public.at_notif_secret (k, v) values ('cron', replace(gen_random_uui
 on conflict (k) do nothing;
 grant select, insert, update, delete on public.at_push_subs, public.at_notif_prefs, public.at_notif_log, public.at_notif_secret to service_role;
 grant usage, select on sequence public.at_push_subs_id_seq to service_role;
-grant insert, update on public.at_docs to service_role; -- clé publique des notifications (config/push)
+grant select, insert, update on public.at_docs to service_role; -- la fonction d'envoi lit les données et publie sa clé publique
 grant select on public.at_push_subs, public.at_notif_prefs to authenticated;
 
 -- Fonctions appelées par l'application
