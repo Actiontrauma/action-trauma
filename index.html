@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261201191514">
+<link rel="manifest" href="manifest.webmanifest?v=20261201201649">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201191514">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201201649">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261201191514"></script>
-<script src="standalone.js?v=20261201191514"></script>
+<script src="config.js?v=20261201201649"></script>
+<script src="standalone.js?v=20261201201649"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1834,7 +1834,7 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
  const n2=v=>v===""||v==null?"":fq(v);
  $("#modal").innerHTML=`<div class="modal"><div class="box"><h3>${id?esc(m.nom):"Nouvel article"}</h3><div class="grid">
  <div class="wide"><label for="x-n">Article</label><input id="x-n" value="${esc(m.nom)}"></div>
- <div><label for="x-c">Catégorie</label><input id="x-c" list="x-cl" value="${esc(m.categorie||"")}"><datalist id="x-cl">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+ <div><label for="x-c">Catégorie</label><select id="x-c">${[...new Set(["Consommable","Outillage",...(m.categorie?[m.categorie]:[])])].map(c=>`<option value="${esc(c)}" ${(m.categorie||"Consommable")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
  <div><label for="x-co">Code produit</label><input id="x-co" value="${esc(m.code||"")}"></div>
  <div class="wide"><label for="x-f">Fournisseur</label><input id="x-f" value="${esc(m.fournisseur||"")}"></div>
  <div><label for="x-qa">Quantité par achat</label><input id="x-qa" inputmode="decimal" value="${n2(m.qteAchat)}"></div>
