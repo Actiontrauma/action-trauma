@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261201201813">
+<link rel="manifest" href="manifest.webmanifest?v=20261201203413">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201201813">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201203413">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261201201813"></script>
-<script src="standalone.js?v=20261201201813"></script>
+<script src="config.js?v=20261201203413"></script>
+<script src="standalone.js?v=20261201203413"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -311,6 +311,7 @@ input:disabled.lk{background:light-dark(#f1f3f5,#1b2532);color:var(--mute);curso
 .hhead,.hrow{column-gap:12px}.line,.lhead{column-gap:16px}.paysum div{gap:16px}.hist div{gap:24px}
 @media(max-width:820px){.erow,.crow,.srow{column-gap:18px}}
 @media(min-width:900px){.stats.n5{grid-template-columns:repeat(5,1fr)!important}}
+.pst{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1355,7 +1356,8 @@ function renderEvArch(){const f=S.docs.find(d=>d.id===S.evA);if(!f){S.view="even
  ${e.infos?`<div style="margin-top:12px"><b>Informations pertinentes</b><div style="white-space:pre-wrap;margin-top:4px">${esc(e.infos)}</div></div>`:""}</div>
  <div class="card"><h3>Rapport d'évènement</h3><div class="stats five rp3" style="margin-bottom:12px"><div class="stat"><b>${r.mineurs??"–"}</b><span>Accidents mineurs</span></div><div class="stat ${r.majeurs?"alert":""}"><b>${r.majeurs??"–"}</b><span>Accidents majeurs</span></div><div class="stat"><b>${r.ambulances??"–"}</b><span>Ambulances</span></div></div>
  <b>Commentaires sur l'évènement</b><div style="white-space:pre-wrap;margin-top:4px">${r.commentaires?esc(r.commentaires):`<span class="note">Aucun commentaire.</span>`}</div></div>
- <div class="card"><h3>Équipe</h3>${H.length?`<div class="list">${H.map(h=>`<div class="srow" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><span><b>${esc(empName(h.emp))}</b>${h.chef?` <span class="note">· chef d'équipe</span>`:""}</span><span class="r">${fq(hrs(h))} h</span></div>`).join("")}</div>`:`<p class="note">Aucune heure enregistrée.</p>`}</div>`;
+ <div class="card"><h3>Équipe</h3>${H.length?`<div class="list">${H.map((h,i)=>{const PV=role()==="admin"||role()==="compta",amt=payOf(h,yearOf(f)),bv=h.benev&&!(+h.transport),tal=PV&&talOf(f.id,i);const st=!PV||!h.emp?"":bv?`<span class="pst" style="background:var(--line);color:var(--mute)">Bénévole</span>`:h.paye?`<span class="pst" style="background:var(--oksoft);color:var(--ok)" title="${h.payeLe?"Payé le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"}):""}">✓ Payé${h.payeLe?" le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"short"}):""}</span>`:`<span class="pst" style="background:light-dark(#ffe3e3,#4a1c1c);color:light-dark(#c92a2a,#ffa8a8)">À payer</span>`;return`<div class="srow" style="grid-template-columns:minmax(0,1fr) auto${PV?" auto auto":""};gap:12px;align-items:center;cursor:default"><span><b>${esc(empName(h.emp))}</b>${h.chef?` <span class="note">· chef d'équipe</span>`:""}${tal?` <button class="btn tbtn" data-tvo="${esc(tal.id)}" style="margin-left:6px">📄 Talon</button>`:""}</span><span class="r">${fq(hrs(h))} h</span>${PV?`<span class="r">${bv?"":money(amt)}</span><span class="r">${st}</span>`:""}</div>`}).join("")}</div>${(role()==="admin"||role()==="compta")?(()=>{const L=H.filter(h=>h.emp&&!(h.benev&&!(+h.transport))),np=L.filter(h=>!h.paye);return L.length?`<p class="note" style="margin:10px 0 0">${np.length?`<b style="color:light-dark(#c92a2a,#ffa8a8)">${np.length} employé${np.length>1?"s":""} à payer</b> · ${money(r2(np.reduce((a,h)=>a+payOf(h,yearOf(f)),0)))}`:"✓ Tous les employés ont été payés."}</p>`:""})():""}`:`<p class="note">Aucune heure enregistrée.</p>`}</div>`;
+ if(typeof bindTalons==="function")bindTalons();
  $("#arBack").onclick=ev=>{ev.preventDefault();S.view="evenements";S.evTab=S.arFrom==="cours"?"cours":S.arFrom==="cal"?"cal":"arch";render()};
 }
 function rapClean(r){if(!r)return null;const o={};for(const k of["mineurs","majeurs","ambulances"])if(r[k]!==""&&r[k]!=null)o[k]=+r[k]||0;if((r.commentaires||"").trim())o.commentaires=r.commentaires.trim();return Object.keys(o).length?o:null}
