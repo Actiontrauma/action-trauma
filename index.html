@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261201201649">
+<link rel="manifest" href="manifest.webmanifest?v=20261201201813">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201201649">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201201813">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261201201649"></script>
-<script src="standalone.js?v=20261201201649"></script>
+<script src="config.js?v=20261201201813"></script>
+<script src="standalone.js?v=20261201201813"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -258,7 +258,7 @@ select.pills{appearance:none;-webkit-appearance:none;border:0;cursor:pointer;fon
 #pvbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:8px 14px;background:#1d2a10;color:#fff;font-size:14px}#pvbar .btn{padding:6px 12px;font-size:13px;background:#dcf94a;color:#111;border-color:#dcf94a}
 .dm{display:none}@media(max-width:820px){.dm{display:inline}.row .c,.evrow .c{white-space:normal;overflow:visible;text-overflow:clip}}
 .rp3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px;align-items:end}.rp3 label{line-height:1.2}.stats.rp3{align-items:stretch}
-.ivr{display:grid;grid-template-columns:minmax(0,2.2fr) 100px 90px 90px 100px 100px 110px;gap:6px 16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}.ivr:first-child{border-top:0}.ivr.ehd{cursor:default;font-size:13px;color:var(--mute)}.ivr .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ivr:not(.ehd):hover{background:light-dark(#f8f9fb,#1b2838)}
+.ivr{display:grid;grid-template-columns:minmax(0,2.2fr) 90px 90px 100px 100px 110px;gap:6px 16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer}.ivr:first-child{border-top:0}.ivr.ehd{cursor:default;font-size:13px;color:var(--mute)}.ivr .r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.ivr:not(.ehd):hover{background:light-dark(#f8f9fb,#1b2838)}
 @media(max-width:820px){.ivr{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px}.ivr>:first-child{grid-column:1/-1}.ivr .ic{display:none}.ivr .r{text-align:left}.ivr .r[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute);font-weight:400}.ivr.ehd{display:none}.ivr>.r:last-child{grid-column:1/-1}}
 .st-bas{background:light-dark(#ffe3e3,#4a1c1c);color:light-dark(#c92a2a,#ffa8a8)}
 input[type=checkbox]{accent-color:#1d2a10;cursor:pointer;flex:none}
@@ -1820,8 +1820,8 @@ function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.
  <div class="seg" style="margin-bottom:12px">${tabs.map(t=>{const n=ALL.filter(m=>tabOf(m)===t),b=n.filter(m=>invEtat(m)[0]==="bas").length;return`<button class="${t===tab?"on":""}" data-it="${t}">${t} <span class="note">${n.length}</span>${b?` <span class="nb" style="position:static;display:inline-block;background:#e03131;color:#fff;border-radius:9px;padding:0 6px;font-size:11px" title="${b} à commander">${b}</span>`:""}</button>`}).join("")}</div>
  <div class="stats five st3" style="margin-bottom:12px"><div class="stat"><b>${all.length}</b><span>Articles (${tab.toLowerCase()})</span></div><div class="stat"><b>${money(val)}</b><span>Valeur de l'inventaire (prix coûtant)</span></div><div class="stat ${bas?"alert":""}" data-ie="bas" style="cursor:pointer"><b>${bas}</b><span>À commander (sous le minimum)</span></div></div>
  <div class="bar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><input class="grow" id="invQ" placeholder="Rechercher un article, un code, un fournisseur…" value="${esc(S.invQ||"")}"><select id="invE" style="width:auto"><option value="">Tous les états</option><option value="bas" ${fe==="bas"?"selected":""}>À commander</option><option value="ok" ${fe==="ok"?"selected":""}>OK</option><option value="haut" ${fe==="haut"?"selected":""}>Surplus</option></select></div>
- <div class="list"><div class="ivr ehd"><span>Article</span><span>Catégorie</span><span class="r">Inventaire</span><span class="r">Min / max</span><span class="r">Coût unitaire</span><span class="r">Prix de vente</span><span></span></div>
- ${L.length?L.map(m=>{const[e,t]=invEtat(m);return`<div class="ivr" data-m="${esc(m.id)}" tabindex="0"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.fournisseur].filter(Boolean).map(esc).join(" · ")}</div></span><span class="ic note">${esc(m.categorie||"")}</span><span class="r" data-l="Inventaire"><b>${fq(+m.stock||0)}</b></span><span class="r note" data-l="Min / max">${fq(+m.min||0)} / ${fq(+m.max||0)}</span><span class="r" data-l="Coût unitaire">${m4(m.prixUnite)}</span><span class="r" data-l="Prix de vente">${m4(m.prix)}</span><span class="r"><span class="pill ${e==="bas"?"st-bas":e==="haut"?"st-fermee":"st-payee"}">${t}</span></span></div>`}).join(""):`<div class="empty">Aucun article ne correspond.</div>`}</div>
+ <div class="list"><div class="ivr ehd"><span>Article</span><span class="r">Inventaire</span><span class="r">Min / max</span><span class="r">Coût unitaire</span><span class="r">Prix de vente</span><span></span></div>
+ ${L.length?L.map(m=>{const[e,t]=invEtat(m);return`<div class="ivr" data-m="${esc(m.id)}" tabindex="0"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.fournisseur].filter(Boolean).map(esc).join(" · ")}</div></span><span class="r" data-l="Inventaire"><b>${fq(+m.stock||0)}</b></span><span class="r note" data-l="Min / max">${fq(+m.min||0)} / ${fq(+m.max||0)}</span><span class="r" data-l="Coût unitaire">${m4(m.prixUnite)}</span><span class="r" data-l="Prix de vente">${m4(m.prix)}</span><span class="r"><span class="pill ${e==="bas"?"st-bas":e==="haut"?"st-fermee":"st-payee"}">${t}</span></span></div>`}).join(""):`<div class="empty">Aucun article ne correspond.</div>`}</div>
  <p class="note">Le prix de vente (coût unitaire + ${fq(r2((cfg().margeInventaire??0.35)*100))} % de profit) est celui utilisé dans « Matériel consommé » sur les factures. Il est figé sur chaque facture au moment de l'ajout.</p>`;
  $("#mNew").onclick=()=>matModal(null,tab==="Autre"?"":tab);
  document.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{S.invT=b.dataset.it;renderMateriel()});
