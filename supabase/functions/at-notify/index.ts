@@ -162,7 +162,7 @@ async function run() {
     // Regroupe par personne : plusieurs avis du même type deviennent un seul message.
     const per = new Map<string, { uid: string; type: string; list: C[] }>();
     for (const c of fresh) for (const u of allow(c.uids, c.type)) { const k = u + "|" + c.type; if (!per.has(k)) per.set(k, { uid: u, type: c.type, list: [] }); per.get(k)!.list.push(c); }
-    const GT: Record<string, string> = { emp_assign: "quarts où tu as été cédulé", emp_combler: "nouveaux quarts à combler", emp_veille: "quarts demain", adm_combler: "quarts encore à combler", adm_dispo: "nouvelles disponibilités", adm_noheures: "évènements passés sans heures", adm_cert: "certifications à renouveler", compta_termine: "évènements terminés : paies à faire", compta_retard: "factures en retard", emp_talon: "talons de paie disponibles", adm_demande: "demandes d'accès" };
+    const GT: Record<string, string> = { emp_assign: "quarts où tu as été cédulé", emp_combler: "nouveaux quarts à combler", emp_veille: "quarts demain", adm_combler: "quarts encore à combler", adm_dispo: "nouvelles disponibilités", adm_noheures: "évènements passés sans heures", adm_cert: "certifications à renouveler", compta_termine: "évènements terminés : paies à faire", compta_retard: "factures en retard", emp_talon: "documents de paie disponibles", adm_demande: "demandes d'accès" };
     for (const { uid, type, list } of per.values()) {
       const m = list.length === 1 ? { title: list[0].title, body: list[0].body, url: list[0].url, tag: list[0].key }
         : { title: `${list.length} ${GT[type] || "nouveaux avis"}`, body: list.slice(0, 3).map((c) => c.body.split(" — ")[0]).join(" · ") + (list.length > 3 ? "…" : ""), url: list[0].url, tag: type };
