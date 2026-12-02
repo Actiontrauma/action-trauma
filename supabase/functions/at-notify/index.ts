@@ -120,9 +120,10 @@ async function run() {
   const removed = [...seen].filter((k) => k.startsWith("assign:") && !assignNow.has(k));
   // talons
   for (const t of talons) {
-    add(`talon:${t.id}`, "emp_talon", uidsOfEmp(t.emp), "Ton talon de paie est disponible", `Paie du ${fdate(t.date)}`, "#fiche");
+    if (t.kind === "fiscal") add(`talon:${t.id}`, "emp_talon", uidsOfEmp(t.emp), "Ton document fiscal est disponible", `${({ t4: "T4", r1: "Relevé 1" } as Record<string, string>)[t.doc] || "Document fiscal"} ${t.annee || ""}`.trim(), "#fiche");
+    else add(`talon:${t.id}`, "emp_talon", uidsOfEmp(t.emp), "Ton talon de paie est disponible", `Paie du ${fdate(t.date)}`, "#fiche");
   }
-  const newTalons = talons.filter((t) => t.deposePar === "compta" && !seen.has(`atalon:${t.id}`));
+  const newTalons = talons.filter((t) => t.kind !== "fiscal" && t.deposePar === "compta" && !seen.has(`atalon:${t.id}`));
   // certifications (30 jours)
   for (const e of E.filter((x) => x.actif !== false)) for (const c of e.comp || []) {
     const st = certSt(e, c, T), x = (e.compExp || {})[c] || "aucune";
