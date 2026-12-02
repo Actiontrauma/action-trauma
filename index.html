@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261201222422">
+<link rel="manifest" href="manifest.webmanifest?v=20261201222610">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201222422">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261201222610">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261201222422"></script>
-<script src="standalone.js?v=20261201222422"></script>
+<script src="config.js?v=20261201222610"></script>
+<script src="standalone.js?v=20261201222610"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1424,7 +1424,7 @@ function renderPaies(opt){const emb=opt&&opt.emb,show0=emb?(opt.show||"apayer"):
 }
 function readOnly(root){if(!root)return;root.querySelectorAll("input,select,textarea").forEach(x=>{if(x.closest(".chips,.seg,.fiscw"))return;x.disabled=true});["#eAdd","#eNew","#salSave","#salYear","#mOk","#mDel"].forEach(q=>{const b=root.querySelector(q);if(b)b.style.display="none"});root.querySelectorAll(".paybar,[data-pall],[data-pp]").forEach(b=>{(b.matches("[data-pp]")?b.closest("label"):b).style.display="none"});
  if(role()==="chef"){root.querySelectorAll("#m-imp,#m-vers,#m-sur").forEach(x=>{const d=x.closest("div");if(d)d.remove()});root.querySelectorAll(".pill.imp").forEach(x=>x.remove())}
- if(!root.querySelector(".robadge")){const h=root.querySelector(".ehead h2,.box h3");if(h){const t=document.createElement("span");t.className="robadge pill st-fermee";t.style.cssText="margin-left:10px;vertical-align:middle;font-size:12px";t.textContent="Lecture seule";h.appendChild(t)}}}
+ if(!(role()==="compta"&&root.id==="modal")&&!root.querySelector(".robadge")){const h=root.querySelector(".ehead h2,.box h3");if(h){const t=document.createElement("span");t.className="robadge pill st-fermee";t.style.cssText="margin-left:10px;vertical-align:middle;font-size:12px";t.textContent="Lecture seule";h.appendChild(t)}}}
 const roObs=new MutationObserver(()=>{if(role()!=="compta"&&role()!=="chef")return;if(role()==="chef"&&S.view!=="employes")return;const m=$("#modal");if(m&&m.querySelector(".box"))readOnly(m)});
 function canChef(h){const e=(cfg().employes||[]).find(x=>x.id===h.emp);return !!(e&&e.chef)||!!h.chef}
 function hoursMail(o){const e=o.evenement||{},LB={gestion:"Gestion",ps:"Premiers soins (PS)",pr:"Premier répondant (PR)",pro:"Professionnel (PO)"},H=o.heures||[],J=evJours(e).filter(j=>j.date||j.debut);
@@ -1757,7 +1757,7 @@ function empModal(id,yy){const e=empFull((cfg().employes||[]).find(x=>x.id===id)
  </details>
  ${role()==="chef"&&id!==myEmp()?empQuartsHTML(id):`<details class="more esec" data-sec="ev" ${(S.empSec||{}).ev?"open":""}><summary><b style="font-size:16px">Évènements</b><span class="note">${rows.length} en ${y} · ${money(pay)}${du>0?` · <span class="due">à verser ${money(du)}</span>`:""}</span></summary>
  <div class="chips" style="margin:10px 0">${ys.map(v=>`<button class="chip ${v===y?"on":""}" data-my="${v}">${v}</button>`).join("")}</div>
- ${rows.length?`<div class="list"><div class="erow ehd"><span>Évènement</span>${HCATS.map(k=>`<span class="r">${k==="gestion"?"Gestion":k==="pro"?"PO":k.toUpperCase()}</span>`).join("")}<span class="r">Paie</span><span class="r">Payé</span></div>${rows.map(({d,h,i})=>`<div class="erow" style="cursor:default"><span><b>${label(d)}</b> ${esc(d.evenement.nom)}<div class="note">${fdate(d.evenement.date||d.date)} · ${esc(d.client.entreprise||"")}${h.chef?" · chef":""}${h.km?" · "+fq(h.km)+" km dépl.":""}${h.lkm?" · "+fq(h.lkm)+" km livr.":""}${h.transport?" · "+money(h.transport)+" remb.":""}</div></span>${HCATS.map(k=>`<span class="r">${h[k]?fq(h[k])+" h":"–"}</span>`).join("")}<span class="r">${money(payOf(h,yearOf(d)))}</span><label class="check r" style="justify-content:flex-end"><input type="checkbox" data-pd="${esc(d.id)}" data-pi="${i}" ${h.paye?"checked":""}></label></div>`).join("")}
+ ${rows.length?`<div class="list"><div class="erow ehd"><span>Évènement</span>${HCATS.map(k=>`<span class="r">${k==="gestion"?"Gestion":k==="pro"?"PO":k.toUpperCase()}</span>`).join("")}<span class="r">Paie</span><span class="r">Payé</span></div>${rows.map(({d,h,i})=>`<div class="erow" style="cursor:default"><span><b>${label(d)}</b> ${esc(d.evenement.nom)}<div class="note">${fdate(d.evenement.date||d.date)} · ${esc(d.client.entreprise||"")}${h.chef?" · chef":""}${h.km?" · "+fq(h.km)+" km dépl.":""}${h.lkm?" · "+fq(h.lkm)+" km livr.":""}${h.transport?" · "+money(h.transport)+" remb.":""}</div>${(role()==="admin"||role()==="compta")&&talOf(d.id,i)?`<button class="btn tbtn" data-tvo="${esc(talOf(d.id,i).id)}" style="margin-top:4px">📄 Talon</button>`:""}</span>${HCATS.map(k=>`<span class="r">${h[k]?fq(h[k])+" h":"–"}</span>`).join("")}<span class="r">${money(payOf(h,yearOf(d)))}</span><label class="check r" style="justify-content:flex-end"><input type="checkbox" data-pd="${esc(d.id)}" data-pi="${i}" ${h.paye?"checked":""}></label></div>`).join("")}
  <div class="erow" style="cursor:default;border-top:2px solid var(--ink)"><b>${rows.length} évènement${rows.length>1?"s":""}</b>${HCATS.map(k=>`<b class="r">${tot(k)?fq(tot(k))+" h":"–"}</b>`).join("")}<b class="r">${money(pay)}</b><span class="r ${du>0?"due":""}">${du>0?"à verser "+money(du):"tout payé"}</span></div></div>`:`<p class="note">Aucun évènement en ${y}.</p>`}</details>`}
  ${(role()==="admin"||role()==="compta")?`<details class="more esec" data-sec="fisc" ${(S.empSec||{}).fisc?"open":""}><summary><b style="font-size:16px">Documents fiscaux</b><span class="note">${(()=>{const n=fiscList(id).length;return n?n+" document"+(n>1?"s":""):"T4, Relevé 1"})()}</span></summary><div class="fiscw" style="margin-top:10px">${fiscBody(id,true)}</div></details>`:""}
  <div class="mfoot"><button class="btn d" id="mDel">Supprimer</button><button class="btn g" id="mX">Fermer</button><button class="btn p" id="mOk">Enregistrer</button></div></div></div>`;
