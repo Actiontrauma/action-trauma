@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261205111401">
+<link rel="manifest" href="manifest.webmanifest?v=20261205131147">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261205111401">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261205131147">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261205111401"></script>
-<script src="standalone.js?v=20261205111401"></script>
+<script src="config.js?v=20261205131147"></script>
+<script src="standalone.js?v=20261205131147"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -758,7 +758,7 @@ function serieModal(src){const e0=src.evenement||{},d0=e0.date||"",m=/#\s*(\d+)/
    try{for(let i=0;i<L.length;i++){const dt=L[i],n=JSON.parse(JSON.stringify(src)),k=d0?Math.round((Date.parse(dt)-Date.parse(d0))/864e5):0;
      ["evLignes","rapport","termine","termineLe","courrielEnvoye","heuresPar","creeLe","modifieLe","statutAvant","heuresFacturer","stockDeduit","dateEnvoi","dateAcceptee"].forEach(x=>delete n[x]);
      Object.assign(n,{numero:base+i,id:"s"+(base+i),date:today(),statut:st,heures:[],importe:false,sourceId:null,factureId:null,datePaiement:"",echeance:""});
-     const e=n.evenement;e.date=dt;if(num)e.nom=(e.nom||"").replace(/#\s*\d+/,"#"+(+m[1]+i+1));
+     const e=n.evenement;e.date=dt;if(yearOf(n)!==yearOf(src))(n.lignes||[]).forEach(l=>{const sv=cfg().services[l.svc];if(sv&&!sv.prixLibre){l.tarif=rateFor(docOrgId(n),l.svc,yearOf(n));delete l.tarifTxt}});if(num)e.nom=(e.nom||"").replace(/#\s*\d+/,"#"+(+m[1]+i+1));
      if((e.quarts||[]).length){e.quarts.forEach(q=>{if(q.date)q.date=addDays(q.date,k);q.emps=[];q.dispo=[]});e.jours=[];quartsJours(e)}else (e.jours||[]).forEach(j=>{if(j.date)j.date=addDays(j.date,k)});
      if(S.docs.some(x=>x.id===n.id)){toast("Numéro "+n.id+" déjà utilisé, arrêt.");break}
      const o=finalize(n);o.creeLe=o.modifieLe=new Date().toISOString();await S.db.collection("docs").doc(o.id).set(o);made.push(o)}
