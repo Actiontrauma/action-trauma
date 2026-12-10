@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261209205656">
+<link rel="manifest" href="manifest.webmanifest?v=20261209205915">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209205656">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209205915">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261209205656"></script>
-<script src="standalone.js?v=20261209205656"></script>
+<script src="config.js?v=20261209205915"></script>
+<script src="standalone.js?v=20261209205915"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -800,7 +800,7 @@ function renderEditor(){
  $("#app").innerHTML=`
  <div class="ehead stick">${(()=>{const L=S.docs.filter(x=>x.type===d.type).sort((a,b)=>a.numero-b.numero),i=L.findIndex(x=>x.id===d.id),pv=i>0?L[i-1]:null,nx=i>=0&&i<L.length-1?L[i+1]:null;return d.id?`<div class="docnav">${pv?`<button class="btn" data-nav="${esc(pv.id)}" title="${label(pv)}" aria-label="Précédente : ${label(pv)}">‹ ${label(pv)}</button>`:""}${nx?`<button class="btn" data-nav="${esc(nx.id)}" title="${label(nx)}" aria-label="Suivante : ${label(nx)}">${label(nx)} ›</button>`:""}</div>`:""})()}<div><button class="btn g" id="back" style="padding-left:0">← Retour à la liste</button><h2>${isF?"Facture":"Soumission"} ${label(d)}${d.id?"":" <span class='note'>(nouvelle)</span>"}</h2>
  ${d.importe?`<p class="note">Importée de ton fichier ${esc(d.source||"Excel 2026")}. La date est celle de l'évènement.</p>`:""}
- ${src?`<p class="note">Créée à partir de la soumission <a href="#" data-open="${esc(src.id)}">${label(src)}</a>.</p>`:""}${fac?`<p class="note">Facturée : <a href="#" data-open="${esc(fac.id)}">${label(fac)}</a>.</p>`:""}${isF?heuresParHTML(d):""}</div>
+ ${src?`<p class="note">Créée à partir de la soumission <a href="#" data-open="${esc(src.id)}">${label(src)}</a>.</p>`:""}${fac?`<p class="note">Facturée : <a href="#" data-open="${esc(fac.id)}">${label(fac)}</a>.</p>`:""}</div>
  <div class="actions">${d.id?`<button class="btn d" id="del">Supprimer</button><button class="btn" id="dup">Dupliquer</button>${!isF&&realRole()==="admin"?`<button class="btn" id="serie">Créer une série</button>`:""}`:""}<button class="btn" id="prev">Aperçu et PDF</button>${!isF?`<button class="btn" id="conv">Convertir en facture</button>`:""}<button class="btn p" id="save">Enregistrer</button></div></div>
  <div class="card"><div class="grid">
   <div><label for="e-num">Numéro</label><input id="e-num" type="number" value="${esc(d.numero)}"></div>
@@ -1677,7 +1677,7 @@ function personModal(o,after){if(!o)return;
 function hoursCard(d){const H=d.heures||[],y=yearOf(d);H.forEach(h=>setTransport(h,y));
  const tot=k=>r2(H.reduce((a,h)=>a+(+h[k]||0),0)),pay=r2(H.reduce((a,h)=>a+payOf(h,y),0)),st=calc(d).sousTotal;
  const LB={gestion:"Gestion",ps:"PS",pr:"PR",pro:"PO"},km=h=>(+h.km||0)+(+h.lkm||0);
- return`<div class="card"><h3>Heures des employés</h3>
+ return`<div class="card"><h3>Heures des employés</h3>${heuresParHTML(d)?`<div style="margin:-6px 0 10px">${heuresParHTML(d)}</div>`:""}
  ${H.length?`<div class="list"><div class="hs hd"><span>Employé</span>${HCATS.map(k=>`<span class="r">${LB[k]}</span>`).join("")}<span class="r">Km</span><span class="r">Paie</span></div>
  ${H.map(h=>`<div class="hs"><span><b>${esc(empName(h.emp))}</b><div class="note">${h.chef?"Chef d'équipe · ":""}${h.paye?"payé":"à payer"}${+h.lkm?` · dont ${fq(h.lkm)} km de livraison`:""}</div></span>${HCATS.map(k=>`<span class="r" data-l="${LB[k]}">${h[k]?fq(h[k])+" h":"–"}</span>`).join("")}<span class="r" data-l="Km">${km(h)?fq(km(h))+" km":(h.km==null&&h.transport?money(h.transport):"–")}</span><span class="r" data-l="Paie">${money(payOf(h,y))}</span></div>`).join("")}
  <div class="hs tot"><b>Total</b>${HCATS.map(k=>`<b class="r" data-l="${LB[k]}">${fq(tot(k))} h</b>`).join("")}<b class="r" data-l="Km">${fq(r2(tot("km")+tot("lkm")))} km</b><b class="r" data-l="Paie">${money(pay)}</b></div></div>
