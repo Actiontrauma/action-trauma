@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261208210907">
+<link rel="manifest" href="manifest.webmanifest?v=20261209205656">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261208210907">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209205656">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261208210907"></script>
-<script src="standalone.js?v=20261208210907"></script>
+<script src="config.js?v=20261209205656"></script>
+<script src="standalone.js?v=20261209205656"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -791,6 +791,8 @@ function lineHTML(l,i){if(l.benev)return`<div class="line bvl" data-i="${i}"><di
  ${hl?`<span title="Ligne reliée aux heures de l'onglet Évènements"></span>`:`<button class="btn g del" data-del="${i}" aria-label="Retirer la ligne">✕</button>`}
  ${libre&&l.svc!==""?`<input class="det" data-k="desc" value="${esc(l.desc||"")}" placeholder="Description (ex. Per diem, Dépôt, Crédit…)" aria-label="Description">`:(l.detail?`<div class="det note">${esc(l.detail)}</div>`:"")}
  </div>`}
+function whoName(uid){if(!uid)return"";const u=((S.acces||{}).users||{})[uid];if(u){if(u.emp){const e=(cfg().employes||[]).find(x=>x.id===u.emp);if(e)return e.nom}if(u.nom)return u.nom;if(u.email)return u.email}if(uid===cfg().ownerId||(S.isOwner&&uid===S.me))return"Administrateur principal"+(S.isOwner&&uid===S.me&&S.myMail?" ("+S.myMail+")":"");return"Utilisateur retiré"}
+function heuresParHTML(d){if(role()!=="admin"||!(d.heuresPar||d.heuresParNom))return"";const n=d.heuresParNom||whoName(d.heuresPar),le=d.heuresLe||d.termineLe||"";return`<p class="note" style="margin:4px 0 0">🕑 Heures entrées par <b>${esc(n)}</b>${le?` le ${new Date(le).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"})} à ${new Date(le).toLocaleTimeString("fr-CA",{hour:"2-digit",minute:"2-digit"}).replace(":"," h ")}`:""}${d.termine?" · évènement marqué terminé":""}</p>`}
 function renderEditor(){
  const d=S.edit,isF=d.type==="facture",t=calc(d),c=cfg();
  const og=orgOf(d),ol=[...S.orgs].filter(o=>o.actif!==false||(og&&o.id===og.id)).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")),cts=og?og.contacts||[]:[];
@@ -798,7 +800,7 @@ function renderEditor(){
  $("#app").innerHTML=`
  <div class="ehead stick">${(()=>{const L=S.docs.filter(x=>x.type===d.type).sort((a,b)=>a.numero-b.numero),i=L.findIndex(x=>x.id===d.id),pv=i>0?L[i-1]:null,nx=i>=0&&i<L.length-1?L[i+1]:null;return d.id?`<div class="docnav">${pv?`<button class="btn" data-nav="${esc(pv.id)}" title="${label(pv)}" aria-label="Précédente : ${label(pv)}">‹ ${label(pv)}</button>`:""}${nx?`<button class="btn" data-nav="${esc(nx.id)}" title="${label(nx)}" aria-label="Suivante : ${label(nx)}">${label(nx)} ›</button>`:""}</div>`:""})()}<div><button class="btn g" id="back" style="padding-left:0">← Retour à la liste</button><h2>${isF?"Facture":"Soumission"} ${label(d)}${d.id?"":" <span class='note'>(nouvelle)</span>"}</h2>
  ${d.importe?`<p class="note">Importée de ton fichier ${esc(d.source||"Excel 2026")}. La date est celle de l'évènement.</p>`:""}
- ${src?`<p class="note">Créée à partir de la soumission <a href="#" data-open="${esc(src.id)}">${label(src)}</a>.</p>`:""}${fac?`<p class="note">Facturée : <a href="#" data-open="${esc(fac.id)}">${label(fac)}</a>.</p>`:""}</div>
+ ${src?`<p class="note">Créée à partir de la soumission <a href="#" data-open="${esc(src.id)}">${label(src)}</a>.</p>`:""}${fac?`<p class="note">Facturée : <a href="#" data-open="${esc(fac.id)}">${label(fac)}</a>.</p>`:""}${isF?heuresParHTML(d):""}</div>
  <div class="actions">${d.id?`<button class="btn d" id="del">Supprimer</button><button class="btn" id="dup">Dupliquer</button>${!isF&&realRole()==="admin"?`<button class="btn" id="serie">Créer une série</button>`:""}`:""}<button class="btn" id="prev">Aperçu et PDF</button>${!isF?`<button class="btn" id="conv">Convertir en facture</button>`:""}<button class="btn p" id="save">Enregistrer</button></div></div>
  <div class="card"><div class="grid">
   <div><label for="e-num">Numéro</label><input id="e-num" type="number" value="${esc(d.numero)}"></div>
@@ -1375,7 +1377,7 @@ function renderEvArch(){const f=S.docs.find(d=>d.id===S.evA);if(!f){S.view="even
  ${e.infos?`<div style="margin-top:12px"><b>Informations pertinentes</b><div style="white-space:pre-wrap;margin-top:4px">${esc(e.infos)}</div></div>`:""}</div>
  <div class="card"><h3>Rapport d'évènement</h3><div class="stats five rp3" style="margin-bottom:12px"><div class="stat"><b>${r.mineurs??"–"}</b><span>Accidents mineurs</span></div><div class="stat ${r.majeurs?"alert":""}"><b>${r.majeurs??"–"}</b><span>Accidents majeurs</span></div><div class="stat"><b>${r.ambulances??"–"}</b><span>Ambulances</span></div></div>
  <b>Commentaires sur l'évènement</b><div style="white-space:pre-wrap;margin-top:4px">${r.commentaires?esc(r.commentaires):`<span class="note">Aucun commentaire.</span>`}</div></div>
- <div class="card"><h3>Équipe</h3>${H.length?`<div class="list">${H.map((h,i)=>{const PV=role()==="admin"||role()==="compta",amt=payOf(h,yearOf(f)),bv=h.benev&&!(+h.transport),tal=PV&&talOf(f.id,i);const st=!PV||!h.emp?"":bv?`<span class="pst" style="background:var(--line);color:var(--mute)">Bénévole</span>`:h.paye?`<span class="pst" style="background:var(--oksoft);color:var(--ok)" title="${h.payeLe?"Payé le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"}):""}">✓ Payé${h.payeLe?" le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"short"}):""}</span>`:`<span class="pst" style="background:light-dark(#ffe3e3,#4a1c1c);color:light-dark(#c92a2a,#ffa8a8)">À payer</span>`;return`<div class="srow" style="grid-template-columns:minmax(0,1fr) auto${PV?" auto auto":""};gap:12px;align-items:center;cursor:default"><span><b>${esc(empName(h.emp))}</b>${h.chef?` <span class="note">· chef d'équipe</span>`:""}${tal?` <button class="btn tbtn" data-tvo="${esc(tal.id)}" style="margin-left:6px">📄 Talon</button>`:""}</span><span class="r">${fq(hrs(h))} h</span>${PV?`<span class="r">${bv?"":money(amt)}</span><span class="r">${st}</span>`:""}</div>`}).join("")}</div>${(role()==="admin"||role()==="compta")?(()=>{const L=H.filter(h=>h.emp&&!(h.benev&&!(+h.transport))),np=L.filter(h=>!h.paye);return L.length?`<p class="note" style="margin:10px 0 0">${np.length?`<b style="color:light-dark(#c92a2a,#ffa8a8)">${np.length} employé${np.length>1?"s":""} à payer</b> · ${money(r2(np.reduce((a,h)=>a+payOf(h,yearOf(f)),0)))}`:"✓ Tous les employés ont été payés."}</p>`:""})():""}`:`<p class="note">Aucune heure enregistrée.</p>`}</div>`;
+ <div class="card"><h3>Équipe</h3>${heuresParHTML(f)?`<div style="margin:-6px 0 10px">${heuresParHTML(f)}</div>`:""}${H.length?`<div class="list">${H.map((h,i)=>{const PV=role()==="admin"||role()==="compta",amt=payOf(h,yearOf(f)),bv=h.benev&&!(+h.transport),tal=PV&&talOf(f.id,i);const st=!PV||!h.emp?"":bv?`<span class="pst" style="background:var(--line);color:var(--mute)">Bénévole</span>`:h.paye?`<span class="pst" style="background:var(--oksoft);color:var(--ok)" title="${h.payeLe?"Payé le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"long",year:"numeric"}):""}">✓ Payé${h.payeLe?" le "+new Date(h.payeLe).toLocaleDateString("fr-CA",{day:"numeric",month:"short"}):""}</span>`:`<span class="pst" style="background:light-dark(#ffe3e3,#4a1c1c);color:light-dark(#c92a2a,#ffa8a8)">À payer</span>`;return`<div class="srow" style="grid-template-columns:minmax(0,1fr) auto${PV?" auto auto":""};gap:12px;align-items:center;cursor:default"><span><b>${esc(empName(h.emp))}</b>${h.chef?` <span class="note">· chef d'équipe</span>`:""}${tal?` <button class="btn tbtn" data-tvo="${esc(tal.id)}" style="margin-left:6px">📄 Talon</button>`:""}</span><span class="r">${fq(hrs(h))} h</span>${PV?`<span class="r">${bv?"":money(amt)}</span><span class="r">${st}</span>`:""}</div>`}).join("")}</div>${(role()==="admin"||role()==="compta")?(()=>{const L=H.filter(h=>h.emp&&!(h.benev&&!(+h.transport))),np=L.filter(h=>!h.paye);return L.length?`<p class="note" style="margin:10px 0 0">${np.length?`<b style="color:light-dark(#c92a2a,#ffa8a8)">${np.length} employé${np.length>1?"s":""} à payer</b> · ${money(r2(np.reduce((a,h)=>a+payOf(h,yearOf(f)),0)))}`:"✓ Tous les employés ont été payés."}</p>`:""})():""}`:`<p class="note">Aucune heure enregistrée.</p>`}</div>`;
  if(typeof bindTalons==="function")bindTalons();
  $("#arBack").onclick=ev=>{ev.preventDefault();S.view="evenements";S.evTab=S.arFrom==="cours"?"cours":S.arFrom==="cal"?"cal":"arch";render()};
 }
@@ -1520,7 +1522,7 @@ function renderEvent(){let s=S.ev?S.docs.find(d=>d.id===S.ev):null,f=S.evF?S.doc
   if(k==="emp")inp.onchange=()=>{h.emp=inp.value;if(!canChef(h))h.chef=false;selfChef(H,h);const b=badCats(h);if(b.length){b.forEach(k=>h[k]=0);toast("Heures retirées en "+b.map(k=>CATLAB[k]).join(", ")+" : compétence non cochée pour cet employé.")}render()};else if(k==="chef")inp.onchange=()=>{h.chef=inp.checked;if(h.chef){H.forEach(x=>{if(x!==h)x.chef=false});render()}};else if(k==="benev")inp.onchange=()=>{h.benev=inp.checked;render()};
   else inp.onchange=()=>{const v=inp.value.trim()===""?0:evalQ(inp.value);if(isNaN(v)){toast("Nombre invalide");inp.focus();return}const ok=HCATS.includes(k)&&h.emp?empCats(h.emp):null;if(ok&&v&&!ok.has(k)){h[k]=0;toast(`Impossible : compétence ${CATLAB[k]} non cochée ou certification expirée pour cet employé.`);setTimeout(render,0);return}h[k]=v;const a=document.activeElement,key=a&&a.dataset?a.dataset.ck:null;setTimeout(()=>{render();const n=document.querySelector(`.chr[data-ci="${inp.closest(".chr").dataset.ci}"] [data-ck="${key||k}"]`);if(n&&key)n.focus()},0)}});
  if(f&&f.id&&f.termine){document.querySelectorAll("#app input,#app select,#app textarea").forEach(x=>x.disabled=true);document.querySelectorAll("#evAdd,[data-cdel],[data-eadd],[data-edel]").forEach(x=>x.style.display="none");
-  const bn=document.createElement("div");bn.className="card";bn.style.cssText="background:light-dark(#ebfbee,#16301c);border-color:light-dark(#b2f2bb,#2b8a3e)";bn.innerHTML=`<b>Évènement terminé</b>${f.termineLe?` le ${fdate(f.termineLe.slice(0,10))}`:""} · facture ${label(f)} en brouillon. Clique « Modifier » pour le remettre dans « Heures à entrer ».`;const hd=document.querySelector("#app .ehead");hd&&hd.after(bn);
+  const bn=document.createElement("div");bn.className="card";bn.style.cssText="background:light-dark(#ebfbee,#16301c);border-color:light-dark(#b2f2bb,#2b8a3e)";bn.innerHTML=`<b>Évènement terminé</b>${f.termineLe?` le ${fdate(f.termineLe.slice(0,10))}`:""} · facture ${label(f)} en brouillon. Clique « Modifier » pour le remettre dans « Heures à entrer ».${heuresParHTML(f)}`;const hd=document.querySelector("#app .ehead");hd&&hd.after(bn);
   $("#evReopen").onclick=async()=>{const src=f.sourceId?S.docs.find(d=>d.id===f.sourceId):null;
    if(!await ask("Remettre l'évènement dans « Heures à entrer »?","Modifier",false,src?`<p>Le brouillon de la facture ${label(f)} sera supprimé. Les heures, les services et le rapport restent sur l'évènement. Une nouvelle facture sera créée au prochain « Évènement terminé ».</p>`:`<p>Cet évènement n'a pas de soumission : sa facture ${label(f)} reste en brouillon, elle redevient simplement modifiable.</p>`))return;
    try{if(src){const hk=new Set(Object.entries(cfg().services).filter(([k,v])=>v.heures).map(([k])=>k));
@@ -1570,7 +1572,7 @@ async function saveEventHours(s,f,finish){if(s&&f&&f.sourceId&&f.sourceId!==s.id
  else if(f){d=JSON.parse(JSON.stringify(f))}else{d=JSON.parse(JSON.stringify(s));const n=nextNum("facture");Object.assign(d,{type:"facture",numero:n,date:today(),taxes:true,statut:"brouillon",sourceId:s.id,factureId:null,importe:false,notes:"",orgId:docOrgId(s),echeance:addDays(today(),cfg().delai)});d.id="f"+n;if(S.docs.some(x=>x.id===d.id)){toast("Numéro de facture déjà utilisé, réessaie.");return}}
  const hk=new Set(Object.entries(cfg().services).filter(([k,v])=>v.heures).map(([k])=>k));d.lignes=[...(d.lignes||[]).filter(l=>hk.has(l.svc)||HCATS.includes(l.svc)||KMS.includes(l.svc)),...EL.map(({nouv,libre,...l})=>l)];
  const y=yearOf(d);d.heures=H.map(h=>{const o={paye:false,transport:0,...h,km:+h.km||0,lkm:+h.lkm||0};setTransport(o,y);return o});d.heuresFacturer=true;syncHoursOf(d);if(!d.heures.length)d.lignes=d.lignes.filter(l=>!l.benev&&!String(l.svc||"").startsWith("bv_")).map(l=>HCATS.includes(l.svc)||KMS.includes(l.svc)?{...l,qte:0}:l);
- const o=finalize(d);o.modifieLe=new Date().toISOString();if(!o.creeLe)o.creeLe=o.modifieLe;if(S.me)o.heuresPar=S.me;
+ const o=finalize(d);o.modifieLe=new Date().toISOString();if(!o.creeLe)o.creeLe=o.modifieLe;if(S.me){o.heuresPar=S.me;o.heuresParNom=whoName(S.me);o.heuresLe=new Date().toISOString()}
  if(RP)o.rapport=RP;if(finish){o.termine=true;o.termineLe=new Date().toISOString()}
  try{await S.db.collection("docs").doc(o.id).set(o);if(s)await S.db.collection("docs").doc(s.id).update({statut:"acceptee",factureId:o.id,heures:o.heures,...(RP?{rapport:RP}:{})});
   S._lastF=o;let msg=f&&f.id?"Évènement enregistré":`Facture ${label(o)} créée en brouillon`;
@@ -2045,7 +2047,7 @@ $("#hLogo").src=LOGO;{const L=$("#hLogo");L.title="Accueil";L.setAttribute("role
  let db=null;try{db=await window.claude?.use("db")}catch(e){}
  try{S.dl=await window.claude?.use("downloads")}catch(e){S.dl=null}
  try{S.U=await window.claude?.use("user")}catch(e){S.U=null}
- if(S.U){try{S.isOwner=!!S.U.isOwner()}catch(e){}try{S.canEdit=!!S.U.canEdit()}catch(e){}try{S.me=await S.U.id()}catch(e){}if(!S.me){try{const m=await S.U.me();S.me=m&&m.id}catch(e){}}}
+ if(S.U){try{S.isOwner=!!S.U.isOwner()}catch(e){}try{S.canEdit=!!S.U.canEdit()}catch(e){}try{S.me=await S.U.id()}catch(e){}try{const mm=await S.U.me();S.myMail=mm&&mm.email||""}catch(e){}if(!S.me){try{const m=await S.U.me();S.me=m&&m.id}catch(e){}}}
  S.local=!window.claude;
  if(!db){clearTimeout(tm);S.noDb=true;render();return}
  S.ro=!window.AT_SA&&!window.__TEST_RW;
