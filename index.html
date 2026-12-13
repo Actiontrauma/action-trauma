@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261209205915">
+<link rel="manifest" href="manifest.webmanifest?v=20261213160732">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261209205915">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261213160732">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261209205915"></script>
-<script src="standalone.js?v=20261209205915"></script>
+<script src="config.js?v=20261213160732"></script>
+<script src="standalone.js?v=20261213160732"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -2021,8 +2021,10 @@ function renderSettings(){const c=cfg();
  <div class="card"><h3>Taxes et paiement</h3><div class="trow2">${f("tps","Numéro TPS (ex. 123456789 RT0001)")}${f("tvq","Numéro TVQ (ex. 1234567890 TQ0001)")}</div><div class="trow2">${f("tauxTps","Taux TPS (%)",{num:1})}${f("tauxTvq","Taux TVQ (%)",{num:1})}</div><div class="trow1">${f("delai","Délai de paiement (jours)",{num:1})}</div><div class="trow3">${f("transit","Transit")}${f("institution","Institution")}${f("folio","Folio / compte")}</div></div>
  <div class="card"><h3>Textes</h3><div class="grid">${f("conditionsS","Conditions sur les soumissions (mets **entre astérisques doubles** pour le gras; indente une ligne pour la décaler)",{ta:9,wide:1})}${f("messageF","Message sur les factures ({delai} = délai, {banque} = ligne bancaire)",{ta:4,wide:1})}${f("salutS","Formule de fin des soumissions",{wide:1})}${f("salutF","Formule de fin des factures",{wide:1})}${f("signature","Signature",{ta:2,wide:1})}</div></div>
  <div class="actions" style="justify-content:space-between"><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="csv">Exporter tous les documents (CSV)</button><button class="btn" id="jsonOut">Exporter toutes les données (JSON)</button>${window.AT_SA?`<button class="btn" id="jsonIn">Importer des données (JSON)</button>`:""}</span><button class="btn p" id="pSave">Enregistrer les paramètres</button></div>
- <p class="note">L'export CSV s'ouvre dans Excel : garde-le comme copie de sécurité.</p>${window.AT_sb&&role()==="admin"&&!S.preview?`<div class="card" id="bkCard"><h3>Sauvegardes automatiques</h3><p class="note" style="margin-top:0">Une copie complète des données est faite automatiquement chaque lundi à 3 h et conservée 6 mois. Seul un administrateur peut les voir, les télécharger ou les restaurer.</p><div id="bkList"><p class="note">Chargement…</p></div><div class="actions" style="margin-top:10px"><button class="btn" id="bkNow">Faire une sauvegarde maintenant</button></div></div>`:""}${window.AT_sb?notifCardHTML()+pwCardHTML():""}`;
+ <p class="note">L'export CSV s'ouvre dans Excel : garde-le comme copie de sécurité.</p>${window.AT_sb&&role()==="admin"&&!S.preview?`<div class="card" id="bkCard"><h3>Sauvegardes automatiques</h3><p class="note" style="margin-top:0">Une copie complète des données est faite automatiquement chaque lundi à 3 h et conservée 6 mois. Seul un administrateur peut les voir, les télécharger ou les restaurer.</p><div id="bkList"><p class="note">Chargement…</p></div><div class="actions" style="margin-top:10px"><button class="btn" id="bkNow">Faire une sauvegarde maintenant</button></div></div>`:""}${window.AT_sb&&role()==="admin"&&!S.preview?`<div class="card" id="odCard"><h3>Copie dans OneDrive</h3><p class="note" style="margin-top:0">Chaque talon de paie et document fiscal déposé est copié automatiquement (aux 2 minutes) dans le OneDrive de evenement@actiontrauma.ca : <b>Mes fichiers › Documents privés › Comptabilité › paies</b>.</p><div id="odSt"><p class="note">Chargement…</p></div></div>`:""}${window.AT_sb?notifCardHTML()+pwCardHTML():""}`;
  if($("#bkCard"))loadBackups();bindPw();bindNotif();
+ if($("#odCard"))(async()=>{let o=null;try{const r=await S.db.doc("config/onedrive").get();o=r.exists?r.data():null}catch(e){}const el=$("#odSt");if(!el)return;const dt=x=>x?new Date(x).toLocaleString("fr-CA",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"—";
+  el.innerHTML=!o?`<p class="note" style="margin:0">⏳ Pas encore activée : la connexion à Microsoft doit être configurée dans Supabase.</p>`:o.erreur?`<p style="margin:0;color:light-dark(#c92a2a,#ffa8a8)"><b>⚠ La copie a échoué</b> : ${esc(o.erreur)}</p><p class="note" style="margin:4px 0 0">Vérifié le ${dt(o.verifieLe)} · ${o.copies||0} document${(o.copies||0)>1?"s":""} copié${(o.copies||0)>1?"s":""} jusqu'ici.</p>`:`<p style="margin:0"><b style="color:var(--ok)">✓ Active</b> · ${o.copies||0} document${(o.copies||0)>1?"s":""} copié${(o.copies||0)>1?"s":""}${o.enAttente?` · ${o.enAttente} en attente`:""}</p><p class="note" style="margin:4px 0 0">Dernière copie : ${dt(o.derniereCopie)} · vérifié le ${dt(o.verifieLe)}</p>`})();
  $("#pSaveTop").onclick=()=>$("#pSave").click();
  $("#pSave").onclick=async()=>{const o=JSON.parse(JSON.stringify(c));const g=id=>$(id).value;
   ["nom","courriel","tel","adresse","signature","tps","tvq","transit","institution","folio","conditionsS","messageF","salutS","salutF"].forEach(k=>o[k]=g("#p-"+k).trim());
