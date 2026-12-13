@@ -181,23 +181,47 @@ async function run() {
 }
 
 // ---------- Copie des talons de paie dans OneDrive (les documents fiscaux restent dans l'application) ----------
-// Secrets à inscrire dans Supabase (Edge Functions > Secrets) : MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET, MS_DRIVE_USER.
+// Secrets à inscrire dans Supabase (Edge Functions > Secrets) : MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET.
+// L'administrateur connecte son OneDrive une seule fois (bouton dans Paramètres) : le jeton est gardé dans at_notif_secret.
 const OD_BASE = "Documents privés/Comptabilité/paies";
 const FISC: Record<string, string> = { t4: "T4", r1: "Relevé 1", autre: "Document fiscal" };
-async function odToken() {
-  const t = Deno.env.get("MS_TENANT_ID"), c = Deno.env.get("MS_CLIENT_ID"), x = Deno.env.get("MS_CLIENT_SECRET");
-  if (!t || !c || !x || !Deno.env.get("MS_DRIVE_USER")) return null;
-  const r = await fetch(`https://login.microsoftonline.com/${t}/oauth2/v2.0/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: c, client_secret: x, scope: "https://graph.microsoft.com/.default", grant_type: "client_credentials" }) });
+const OD_SCOPE = "offline_access Files.ReadWrite User.Read";
+const OD_REDIRECT = `${URL_}/functions/v1/smooth-task`;
+const msEnv = () => ({ t: Deno.env.get("MS_TENANT_ID"), c: Deno.env.get("MS_CLIENT_ID"), x: Deno.env.get("MS_CLIENT_SECRET") });
+async function msToken(params: Record<string, string>) {
+  const { t, c, x } = msEnv();
+  const r = await fetch(`https://login.microsoftonline.com/${t}/oauth2/v2.0/token`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ client_id: c!, client_secret: x!, scope: OD_SCOPE, redirect_uri: OD_REDIRECT, ...params }) });
   const j = await r.json();
   if (!j.access_token) throw new Error("Connexion Microsoft refusée : " + (j.error_description || j.error || r.status));
+  if (j.refresh_token) await sb.from("at_notif_secret").upsert({ k: "od_refresh", v: j.refresh_token });
   return j.access_token as string;
+}
+async function odToken() {
+  const { t, c, x } = msEnv();
+  if (!t || !c || !x) return null;
+  const { data } = await sb.from("at_notif_secret").select("v").eq("k", "od_refresh").maybeSingle();
+  if (!data?.v) return null;
+  return await msToken({ grant_type: "refresh_token", refresh_token: data.v });
+}
+const APP_URL = "https://actiontrauma.github.io/action-trauma/";
+const odPage = (titre: string, txt: string, ok: boolean) => new Response(null, { status: 303, headers: { Location: `${APP_URL}?od=${ok ? "ok" : "erreur"}&odmsg=${encodeURIComponent(ok ? "" : titre + " : " + txt)}#parametres` } });
+async function odCallback(u: URL) {
+  const code = u.searchParams.get("code"), state = u.searchParams.get("state"), err = u.searchParams.get("error_description");
+  if (err) return odPage("Connexion refusée", err.replace(/</g, "&lt;"), false);
+  const { data } = await sb.from("at_notif_secret").select("v").eq("k", "od_state").maybeSingle();
+  if (!code || !state || !data?.v || data.v !== state) return odPage("Lien expiré", "Recommence à partir du bouton « Connecter OneDrive » dans les Paramètres de l'application.", false);
+  await sb.from("at_notif_secret").delete().eq("k", "od_state");
+  const tok = await msToken({ grant_type: "authorization_code", code });
+  const me = await (await fetch("https://graph.microsoft.com/v1.0/me", { headers: { Authorization: `Bearer ${tok}` } })).json().catch(() => ({}));
+  const compte = me.mail || me.userPrincipalName || "";
+  await sb.from("at_docs").upsert({ path: "config/onedrive", col: "config", data: { actif: true, connecte: true, compte, copies: 0, verifieLe: new Date().toISOString(), erreur: null, dossier: OD_BASE }, updated_at: new Date().toISOString() });
+  return odPage("OneDrive connecté", `Les talons de paie seront copiés dans le OneDrive de ${compte.replace(/</g, "&lt;")} d'ici quelques minutes. Tu peux fermer cette page.`, true);
 }
 const shortName = (n: string) => { const p = (n || "Employé").trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0].toUpperCase()}` : p[0]; };
 const clean = (s: string) => s.replace(/[\\/:*?"<>|#%]+/g, "-").trim();
 async function syncOneDrive() {
   const tok = await odToken();
   if (!tok) return { onedrive: "non configuré" };
-  const user = Deno.env.get("MS_DRIVE_USER")!;
   const [{ data: tl }, { data: done }, { data: cf }] = await Promise.all([
     sb.from("at_docs").select("path,data").eq("col", "talons"),
     sb.from("at_onedrive_log").select("talon_id"),
@@ -216,7 +240,7 @@ async function syncOneDrive() {
       const file = clean(t.kind === "fiscal" ? `${FISC[t.doc] || "Document fiscal"} ${an} ${nom}` : `${t.date || an} ${nom}`) + ext;
       const { data: blob, error } = await sb.storage.from("talons").download(t.path);
       if (error || !blob) throw new Error("Fichier introuvable : " + (error?.message || t.path));
-      const url = `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(user)}/drive/root:/${[...folder.split("/"), file].map(encodeURIComponent).join("/")}:/content?@microsoft.graph.conflictBehavior=rename`;
+      const url = `https://graph.microsoft.com/v1.0/me/drive/root:/${[...folder.split("/"), file].map(encodeURIComponent).join("/")}:/content?@microsoft.graph.conflictBehavior=rename`;
       const r = await fetch(url, { method: "PUT", headers: { Authorization: `Bearer ${tok}`, "Content-Type": t.type || "application/octet-stream" }, body: await blob.arrayBuffer() });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(`OneDrive ${r.status} : ${j?.error?.message || ""}`);
@@ -226,13 +250,14 @@ async function syncOneDrive() {
   }
   const { count } = await sb.from("at_onedrive_log").select("*", { count: "exact", head: true });
   const prev = (await sb.from("at_docs").select("data").eq("path", "config/onedrive").maybeSingle()).data?.data || {};
-  const st = { actif: true, copies: count || 0, enAttente: Math.max(0, (tl || []).filter((r: any) => r.data?.path && r.data?.kind !== "fiscal").length - (count || 0)), derniereCopie: ok ? new Date().toISOString() : prev.derniereCopie || null, verifieLe: new Date().toISOString(), erreur: err || null, dossier: OD_BASE };
+  const st = { actif: true, connecte: true, compte: prev.compte || "", copies: count || 0, enAttente: Math.max(0, (tl || []).filter((r: any) => r.data?.path && r.data?.kind !== "fiscal").length - (count || 0)), derniereCopie: ok ? new Date().toISOString() : prev.derniereCopie || null, verifieLe: new Date().toISOString(), erreur: err || null, dossier: OD_BASE };
   await sb.from("at_docs").upsert({ path: "config/onedrive", col: "config", data: st, updated_at: new Date().toISOString() });
   return { onedrive: ok, erreur: err || undefined };
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method === "GET") { try { return await odCallback(new URL(req.url)); } catch (e) { return odPage("Erreur", String((e as any)?.message || e).replace(/</g, "&lt;"), false); } }
   try {
     await keys();
     const body = await req.json().catch(() => ({}));
@@ -242,6 +267,21 @@ Deno.serve(async (req) => {
       if (!u?.user) return json({ error: "Non connecté" }, 401);
       const n = await sendTo([u.user.id], { title: "Notifications activées", body: "Tu recevras les notifications d'Action Trauma sur cet appareil.", url: "#accueil", tag: "test" });
       return json({ envoyes: n });
+    }
+    if (body.action === "od_start") {
+      const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: u } = await sb.auth.getUser(tok);
+      if (!u?.user) return json({ error: "Non connecté" }, 401);
+      const { data: cf } = await sb.from("at_docs").select("data").eq("path", "config/entreprise").maybeSingle();
+      const { data: ro } = await sb.from("at_docs").select("data").eq("path", "acces/roles").maybeSingle();
+      const isAdm = cf?.data?.ownerId === u.user.id || ro?.data?.users?.[u.user.id]?.role === "admin";
+      if (!isAdm) return json({ error: "Réservé aux administrateurs" }, 403);
+      const { t, c, x } = msEnv();
+      if (!t || !c || !x) return json({ error: "Les secrets MS_TENANT_ID, MS_CLIENT_ID et MS_CLIENT_SECRET ne sont pas encore inscrits dans Supabase." }, 400);
+      const st = crypto.randomUUID();
+      await sb.from("at_notif_secret").upsert({ k: "od_state", v: st });
+      const q = new URLSearchParams({ client_id: c, response_type: "code", redirect_uri: OD_REDIRECT, response_mode: "query", scope: OD_SCOPE, state: st, prompt: "select_account" });
+      return json({ url: `https://login.microsoftonline.com/${t}/oauth2/v2.0/authorize?${q}` });
     }
     const { data: s } = await sb.from("at_notif_secret").select("v").eq("k", "cron").maybeSingle();
     if (!s || req.headers.get("x-cron") !== s.v) return json({ error: "Refusé" }, 403);
