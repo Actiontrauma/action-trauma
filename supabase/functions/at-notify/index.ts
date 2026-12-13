@@ -180,7 +180,7 @@ async function run() {
   return { init, candidats: C.length, nouveaux: fresh.length, retraits: removed.length, envoyes: sent };
 }
 
-// ---------- Copie des talons et documents fiscaux dans OneDrive ----------
+// ---------- Copie des talons de paie dans OneDrive (les documents fiscaux restent dans l'application) ----------
 // Secrets à inscrire dans Supabase (Edge Functions > Secrets) : MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET, MS_DRIVE_USER.
 const OD_BASE = "Documents privés/Comptabilité/paies";
 const FISC: Record<string, string> = { t4: "T4", r1: "Relevé 1", autre: "Document fiscal" };
@@ -205,7 +205,7 @@ async function syncOneDrive() {
   ]);
   const seen = new Set((done || []).map((x: any) => x.talon_id));
   const E = (cf?.data?.employes || []) as any[];
-  const todo = (tl || []).map((r: any) => ({ id: r.path.split("/")[1], ...r.data })).filter((t: any) => t.path && !seen.has(t.id)).slice(0, 15);
+  const todo = (tl || []).map((r: any) => ({ id: r.path.split("/")[1], ...r.data })).filter((t: any) => t.path && t.kind !== "fiscal" && !seen.has(t.id)).slice(0, 15);
   let ok = 0, err = "";
   for (const t of todo) {
     try {
@@ -226,7 +226,7 @@ async function syncOneDrive() {
   }
   const { count } = await sb.from("at_onedrive_log").select("*", { count: "exact", head: true });
   const prev = (await sb.from("at_docs").select("data").eq("path", "config/onedrive").maybeSingle()).data?.data || {};
-  const st = { actif: true, copies: count || 0, enAttente: Math.max(0, (tl || []).filter((r: any) => r.data?.path).length - (count || 0)), derniereCopie: ok ? new Date().toISOString() : prev.derniereCopie || null, verifieLe: new Date().toISOString(), erreur: err || null, dossier: OD_BASE };
+  const st = { actif: true, copies: count || 0, enAttente: Math.max(0, (tl || []).filter((r: any) => r.data?.path && r.data?.kind !== "fiscal").length - (count || 0)), derniereCopie: ok ? new Date().toISOString() : prev.derniereCopie || null, verifieLe: new Date().toISOString(), erreur: err || null, dossier: OD_BASE };
   await sb.from("at_docs").upsert({ path: "config/onedrive", col: "config", data: st, updated_at: new Date().toISOString() });
   return { onedrive: ok, erreur: err || undefined };
 }
