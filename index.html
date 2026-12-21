@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261219105921">
+<link rel="manifest" href="manifest.webmanifest?v=20261221005551">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261219105921">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261221005551">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261219105921"></script>
-<script src="standalone.js?v=20261219105921"></script>
+<script src="config.js?v=20261221005551"></script>
+<script src="standalone.js?v=20261221005551"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1928,6 +1928,12 @@ function projHTML(Y){const T=today(),CY=T.slice(0,4);if(Y!==CY)return"";const cm
  <div class="projw">${svg}</div><div class="projleg"><span><i class="lre"></i>Réel ${Y}</span><span><i class="lpr"></i>Projection</span>${hasPV?`<span><i class="lpv"></i>${prevY}</span>`:""}</div>
  <p class="note" style="margin:8px 0 0">Revenus cumulés, taxes incluses (même base que le total en haut à droite). Pour chaque mois à venir, la projection prend le plus élevé entre le montant déjà confirmé (soumissions acceptées et factures en brouillon) et ${past.length?"la moyenne des mêmes mois des années passées, ajustée au rythme actuel de l'année":"la moyenne mensuelle facturée depuis le début de l'année (pas encore d'années passées pour tenir compte des saisons)"}. Les soumissions acceptées dont l'évènement est passé depuis plus de 45 jours sans facture sont ignorées. C'est une estimation : elle se précise à mesure que les soumissions sont acceptées.</p></div>`}
 
+function rapportsHTML(){if(role()!=="admin"||S.preview)return"";const sb=talSB();return`<div class="card" id="rpCard" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">📘 Rapports annuels</h3>${sb?`<label class="btn tup" id="rpL">📎 Ajouter un rapport (PDF)<input type="file" id="rpF" accept="application/pdf" hidden></label>`:""}</div><div id="rpList" style="margin-top:10px">${sb?`<p class="note" style="margin:0">Chargement…</p>`:`<p class="note" style="margin:0">Les rapports annuels se consultent dans l'application installée.</p>`}</div></div>`}
+async function loadRapports(){const sb=talSB(),el=$("#rpList");if(!sb||!el)return;let L=[];try{const {data,error}=await sb.storage.from("talons").list("rapports",{limit:100,sortBy:{column:"name",order:"desc"}});if(error)throw error;L=(data||[]).filter(f=>/\.pdf$/i.test(f.name))}catch(e){el.innerHTML=`<p class="note" style="margin:0">Impossible de lire les rapports : ${esc(e.message||e)}</p>`;return}
+ el.innerHTML=L.length?`<div class="list">${L.map(f=>`<div class="talrow"><span class="talic">📘</span><span class="taln"><b>${esc(f.name.replace(/\.pdf$/i,""))}</b><div class="note">PDF${f.metadata&&f.metadata.size?" · "+Math.round(f.metadata.size/1024)+" Ko":""}</div></span><span class="cfa"><button class="btn p" data-rpo="${esc(f.name)}">Ouvrir</button><button class="btn g" data-rpd="${esc(f.name)}" aria-label="Supprimer">✕</button></span></div>`).join("")}</div>`:`<p class="note" style="margin:0">Aucun rapport pour l'instant. Ajoute le PDF du rapport annuel avec le bouton « Ajouter un rapport ».</p>`;
+ el.querySelectorAll("[data-rpo]").forEach(b=>b.onclick=async()=>{const w=window.open("","_blank");try{const {data,error}=await sb.storage.from("talons").createSignedUrl("rapports/"+b.dataset.rpo,600);if(error)throw error;if(w)w.location=data.signedUrl;else location.href=data.signedUrl}catch(e){if(w)w.close();fail(e)}});
+ el.querySelectorAll("[data-rpd]").forEach(b=>b.onclick=async()=>{if(!await ask(`Supprimer « ${b.dataset.rpd} »?`,"Supprimer",true))return;try{const {error}=await sb.storage.from("talons").remove(["rapports/"+b.dataset.rpd]);if(error)throw error;toast("Rapport supprimé");loadRapports()}catch(e){fail(e)}})}
+function bindRapports(){if(!$("#rpCard"))return;const f=$("#rpF");if(f)f.onchange=async()=>{const file=f.files&&f.files[0];if(!file)return;if(!/pdf/i.test(file.type||"")&&!/\.pdf$/i.test(file.name||"")){toast("Seuls les fichiers PDF sont acceptés.");return}const sb=talSB(),lab=$("#rpL");lab.classList.add("busy");try{if(file.size>25*1024*1024)throw{message:"Le fichier dépasse 25 Mo."};const nm=(file.name||"Rapport.pdf").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^\w.\- ]+/g,"_").replace(/\s+/g," ").trim();const {error}=await sb.storage.from("talons").upload("rapports/"+nm,file,{contentType:"application/pdf",upsert:true});if(error)throw error;toast("Rapport ajouté")}catch(e){fail(e)}lab.classList.remove("busy");f.value="";loadRapports()};loadRapports()}
 function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.docs.map(d=>(d.date||"").slice(0,4)).filter(Boolean)])].sort(),Y=S.sy&&ys.includes(S.sy)?S.sy:today().slice(0,4);S.sy=Y;const P=String(+Y-1);
  const FY=y=>S.docs.filter(d=>d.type==="facture"&&d.statut!=="annulee"&&d.statut!=="brouillon"&&(d.date||"").startsWith(y)),QY=y=>S.docs.filter(d=>d.type==="soumission"&&(d.date||"").startsWith(y));
  const F=FY(Y),FP=FY(P),Q=QY(Y),sum=(a,k)=>r2(a.reduce((x,d)=>x+(+d[k]||0),0));
@@ -1945,7 +1951,7 @@ function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.doc
  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n),bars=(arr,fmt,off=0)=>{const m=Math.max(1,...arr.map(x=>x[1]));return arr.map(([k,v],i)=>`<div class="bar2"><span class="bl"><b class="dot" style="background:${PAL[(i+off)%PAL.length]}"></b>${esc(k)}</span><span class="bt"><i style="width:${Math.max(1,v/m*100)}%;background:${PAL[(i+off)%PAL.length]}"></i></span><span class="bv">${fmt(v)}</span></div>`).join("")||`<p class="note">Aucune donnée.</p>`};
  const H=v=>fq(r2(v))+" h",K=(t,v,sub,cls="")=>`<div class="stat ${cls}"><b>${v}</b><span>${t}${sub?`<br><small>${sub}</small>`:""}</span></div>`;
  $("#app").innerHTML=`<div class="ehead"><div><h2>Statistiques ${Y}</h2><p class="note" style="margin:4px 0 0">Selon la date des factures. Brouillons et factures annulées exclus.</p></div><div class="chips">${ys.map(v=>`<button class="chip ${v===Y?"on":""}" data-sy="${v}">${v}</button>`).join("")}</div></div>
- <h3 class="sh3"><i style="background:#7ab800"></i>Revenus</h3><div class="stats k1">
+ ${rapportsHTML()}<h3 class="sh3"><i style="background:#7ab800"></i>Revenus</h3><div class="stats k1">
  ${K("Facturé avant taxes",money(ht),evo===null?"":`${evo>=0?"+":""}${evo} % vs ${P}${cut<"12-31"?" à la même date":""} (${money(htPs)})`)}${K("Facturé taxes incluses",money(ttc))}${K("TPS perçue",money(tps),"à remettre")}${K("TVQ perçue",money(tvq),"à remettre")}
  ${K("Encaissé (factures payées)",money(sum(paid,"total")),paid.length+" factures")}${K("À recevoir",money(sum(open,"total")),open.length+" factures",open.length?"alert":"")}${K("En retard",money(sum(late,"total")),late.length+" factures",late.length?"alert":"")}${K("Facture moyenne",money(F.length?ht/F.length:0),F.length+" factures · "+nOrg+" clients")}</div>
  ${projHTML(Y)}
@@ -1967,6 +1973,7 @@ function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.doc
  <div class="card"><h3>Heures par employé</h3>${bars(top(emp,8).map(([k,v])=>[empName(k),v]),H,6)}</div>
  <div class="card"><h3>Indicateurs</h3><div class="kvl"><span>Évènements facturés</span><b>${F.length}</b><span>Taux horaire moyen facturé</span><b>${money(HCATS.reduce((a,k)=>a+hb[k],0)?F.reduce((a,d)=>a+(d.lignes||[]).filter(l=>HCATS.includes(l.svc)).reduce((x,l)=>x+l.qte*l.tarif,0),0)/HCATS.reduce((a,k)=>a+hb[k],0):0)} / h</b><span>Coût salarial moyen</span><b>${money(HCATS.reduce((a,k)=>a+hrs[k],0)?(pay-trans)/HCATS.reduce((a,k)=>a+hrs[k],0):0)} / h</b><span>Matériel refacturé</span><b>${money(mat[0])}</b><span>Employés ayant travaillé</span><b>${Object.keys(emp).length}</b></div></div></div>${invStats(bars)}`;
  document.querySelectorAll("[data-sy]").forEach(b=>b.onclick=()=>{S.sy=b.dataset.sy;render()});
+ bindRapports();
  if($("#rentAll"))$("#rentAll").onclick=()=>{S.rentAll=!S.rentAll;render()};
 }
 
