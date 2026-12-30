@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261221005551">
+<link rel="manifest" href="manifest.webmanifest?v=20261230153411">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261221005551">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230153411">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261221005551"></script>
-<script src="standalone.js?v=20261221005551"></script>
+<script src="config.js?v=20261230153411"></script>
+<script src="standalone.js?v=20261230153411"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -158,6 +158,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:var(--mut
 .modal{position:fixed;inset:0;background:rgba(10,18,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
 .modal>.box{background:var(--card);border-radius:14px;padding:18px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 .modal .box.wide{width:min(860px,100%)}
+@media(max-width:600px){.icr{grid-template-columns:64px minmax(0,1fr) 84px!important;row-gap:4px!important}.icr>:first-child{grid-column:1/-1}.icr>span.note{text-align:left!important}}
 .modal h3{font-size:20px;margin-bottom:12px}
 .mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
 .paper{background:#fff;color:#000;border:1px solid #ccc;border-radius:4px;padding:28px 34px;font:12.5px/1.3 "Aptos Narrow","Arial Narrow","Roboto Condensed",Arial,sans-serif;overflow-x:auto}
@@ -1846,14 +1847,14 @@ const invEtat=m=>{const st=+m.stock||0;if(+m.min&&st<+m.min)return["bas","À com
 function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.invE||"",tabOf=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre",tabs=["Consommable","Outillage",...(ALL.some(m=>tabOf(m)==="Autre")?["Autre"]:[])],tab=tabs.includes(S.invT)?S.invT:"Consommable";S.invT=tab;const all=ALL.filter(m=>tabOf(m)===tab);
  const L=all.filter(m=>(!fe||invEtat(m)[0]===fe)&&(!q||[m.nom,m.code,m.fournisseur].join(" ").toLowerCase().includes(q)));
  const val=r2(all.reduce((a,m)=>a+(+m.stock||0)*(+m.prixUnite||0),0)),bas=all.filter(m=>invEtat(m)[0]==="bas").length;
- $("#app").innerHTML=`<div class="ehead"><div><h2>Inventaire</h2></div><button class="btn p" id="mNew">+ Nouvel article</button></div>
+ $("#app").innerHTML=`<div class="ehead"><div><h2>Inventaire</h2></div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mCount">📋 ${(()=>{const I=invAll()[S.icY||invDefY()];return I&&I.statut!=="termine"?`Reprendre le décompte (${matList().filter(m=>(I.cpt||{})[m.id]!=null).length}/${matList().length})`:"Mise à jour de l'inventaire"})()}</button><button class="btn p" id="mNew">+ Nouvel article</button></div></div>
  <div class="seg" style="margin-bottom:12px">${tabs.map(t=>{const n=ALL.filter(m=>tabOf(m)===t),b=n.filter(m=>invEtat(m)[0]==="bas").length;return`<button class="${t===tab?"on":""}" data-it="${t}">${t} <span class="note">${n.length}</span>${b?` <span class="nb" style="position:static;display:inline-block;background:#e03131;color:#fff;border-radius:9px;padding:0 6px;font-size:11px" title="${b} à commander">${b}</span>`:""}</button>`}).join("")}</div>
  <div class="stats five st3" style="margin-bottom:12px"><div class="stat"><b>${all.length}</b><span>Articles (${tab.toLowerCase()})</span></div><div class="stat"><b>${money(val)}</b><span>Valeur de l'inventaire (prix coûtant)</span></div><div class="stat ${bas?"alert":""}" data-ie="bas" style="cursor:pointer"><b>${bas}</b><span>À commander (sous le minimum)</span></div></div>
  <div class="bar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><input class="grow" id="invQ" placeholder="Rechercher un article, un code, un fournisseur…" value="${esc(S.invQ||"")}"><select id="invE" style="width:auto"><option value="">Tous les états</option><option value="bas" ${fe==="bas"?"selected":""}>À commander</option><option value="ok" ${fe==="ok"?"selected":""}>OK</option><option value="haut" ${fe==="haut"?"selected":""}>Surplus</option></select></div>
  <div class="list"><div class="ivr ehd"><span>Article</span><span class="r">Inventaire</span><span class="r">Min / max</span><span class="r">Coût unitaire</span><span class="r">Prix de vente</span><span></span></div>
  ${L.length?L.map(m=>{const[e,t]=invEtat(m);return`<div class="ivr" data-m="${esc(m.id)}" tabindex="0"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.fournisseur].filter(Boolean).map(esc).join(" · ")}</div></span><span class="r" data-l="Inventaire"><b>${fq(+m.stock||0)}</b></span><span class="r note" data-l="Min / max">${fq(+m.min||0)} / ${fq(+m.max||0)}</span><span class="r" data-l="Coût unitaire">${m4(m.prixUnite)}</span><span class="r" data-l="Prix de vente">${m4(m.prix)}</span><span class="r"><span class="pill ${e==="bas"?"st-bas":e==="haut"?"st-fermee":"st-payee"}">${t}</span></span></div>`}).join(""):`<div class="empty">Aucun article ne correspond.</div>`}</div>
  <p class="note">Le prix de vente (coût unitaire + ${fq(r2((cfg().margeInventaire??0.35)*100))} % de profit) est celui utilisé dans « Matériel consommé » sur les factures. Il est figé sur chaque facture au moment de l'ajout.</p>`;
- $("#mNew").onclick=()=>matModal(null,tab==="Autre"?"":tab);
+ $("#mNew").onclick=()=>matModal(null,tab==="Autre"?"":tab);$("#mCount").onclick=invCountModal;
  document.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{S.invT=b.dataset.it;renderMateriel()});
  const qi=$("#invQ");qi.oninput=()=>{S.invQ=qi.value;const p=qi.selectionStart;renderMateriel();const n=$("#invQ");n.focus();n.setSelectionRange(p,p)};
  $("#invE").onchange=e=>{S.invE=e.target.value;renderMateriel()};
@@ -1885,6 +1886,69 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
   o.materiel=id?list.map(x=>x.id===id?n:x):[...list,n];closeM();await saveCfg(o,"Article enregistré")};
 }
 
+/* ---------- inventaire annuel : décompte et rapport ---------- */
+const invTab=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre";
+const dfr=d=>d?String(d).slice(0,10).split("-").reverse().join("/"):"";
+const invAll=()=>(cfg().inventaires||{});
+const invDefY=()=>{const y=+today().slice(0,4);return String(+today().slice(5,7)>=10?y:y-1)};
+function invConsYear(Y){const c={};S.docs.filter(d=>d.type==="facture"&&d.stockDeduit&&(evEnd(d)||d.date||"").startsWith(Y)).forEach(d=>Object.entries(d.stockDeduit).forEach(([id,q])=>c[id]=r2((c[id]||0)+(+q||0))));return c}
+function invCountModal(){if(role()!=="admin")return;let Y=S.icY||invDefY(),tab="Consommable",q="",tm=null,D={};
+ const yrs=[...new Set([String(+today().slice(0,4)-1),today().slice(0,4),Y])].sort();
+ const load=()=>{const I=invAll()[Y]||{};D={...(I.cpt||{})}};load();
+ const M=()=>matList(),done=()=>M().filter(m=>D[m.id]!=null).length;
+ const curInv=()=>invAll()[Y]||null;
+ const save=()=>{clearTimeout(tm);tm=setTimeout(async()=>{try{const o=JSON.parse(JSON.stringify(cfg()));o.inventaires=o.inventaires||{};const cur=o.inventaires[Y]||{statut:"brouillon",debut:today(),par:S.me||""};cur.cpt={...D};o.inventaires[Y]=cur;await S.db.doc("config/entreprise").set(o)}catch(e){fail(e)}},900)};
+ const att=m=>{const I=curInv();return I&&I.statut==="termine"&&I.lignes&&I.lignes[m.id]?I.lignes[m.id].att:r2(+m.stock||0)};
+ const ec=m=>{if(D[m.id]==null)return"";const x=r2(D[m.id]-att(m));return x<0?`<span style="color:#c92a2a;font-weight:600">Manque ${fq(-x)}</span>`:x>0?`<span style="color:#2b8a3e;font-weight:600">+${fq(x)}</span>`:`<span class="note">✓</span>`};
+ const prog=()=>{const n=done(),t=M().length;$("#icP").innerHTML=`<b>${n}</b> / ${t} articles comptés<div style="height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${t?Math.round(n/t*100):0}%;background:#7ab800"></div></div>`};
+ const list=()=>{const tabs=["Consommable","Outillage",...(M().some(m=>invTab(m)==="Autre")?["Autre"]:[])];if(!tabs.includes(tab))tab="Consommable";
+  const L=M().filter(m=>invTab(m)===tab&&(!q||[m.nom,m.code].join(" ").toLowerCase().includes(q)));
+  $("#icT").innerHTML=tabs.map(t=>{const a=M().filter(m=>invTab(m)===t);return`<button class="${t===tab?"on":""}" data-ict="${t}">${t} <span class="note">${a.filter(m=>D[m.id]!=null).length}/${a.length}</span></button>`}).join("");
+  $("#icL").innerHTML=L.length?L.map(m=>`<div class="icr" style="display:grid;grid-template-columns:minmax(0,1fr) 78px 96px 92px;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.unite].filter(Boolean).map(esc).join(" · ")}</div></span><span class="note" style="text-align:right">Supposé<br><b style="color:var(--ink,inherit)">${fq(att(m))}</b></span><input data-ic="${esc(m.id)}" inputmode="decimal" placeholder="Compté" aria-label="Quantité comptée : ${esc(m.nom)}" value="${D[m.id]!=null?fq(D[m.id]):""}" style="text-align:right"><span data-ice="${esc(m.id)}" style="text-align:right;font-size:12.5px">${ec(m)}</span></div>`).join(""):`<div class="empty">Aucun article.</div>`;
+  document.querySelectorAll("[data-ict]").forEach(b=>b.onclick=()=>{tab=b.dataset.ict;list()});
+  document.querySelectorAll("[data-ic]").forEach(i=>{i.onchange=()=>{const v=i.value.trim().replace(",",".");const id=i.dataset.ic;if(v===""){delete D[id]}else{const n=parseFloat(v);if(isNaN(n)||n<0){toast("Inscris un nombre (0 ou plus).");i.value=D[id]!=null?fq(D[id]):"";return}D[id]=r2(n);i.value=fq(D[id])}const m=M().find(x=>x.id===id);const e=document.querySelector(`[data-ice="${CSS.escape(id)}"]`);if(e&&m)e.innerHTML=ec(m);prog();const a=M().filter(x=>invTab(x)===tab),b=document.querySelector(`[data-ict="${tab}"] .note`);if(b)b.textContent=`${a.filter(x=>D[x.id]!=null).length}/${a.length}`;save()};i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();i.onchange();const all=[...document.querySelectorAll("[data-ic]")],n=all[all.indexOf(i)+1];if(n)n.focus()}}})};
+ const draw=()=>{const I=curInv();$("#modal").innerHTML=`<div class="modal"><div class="box wide"><h3>Mise à jour de l'inventaire</h3><div class="mfoot"><button class="btn g" id="icX">Fermer</button><button class="btn p" id="icOk">${I&&I.statut==="termine"?"Mettre à jour le décompte":"Terminer le décompte"}</button></div>
+ <div class="bar" style="flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px"><label for="icY" style="margin:0">Inventaire de fin d'année</label><select id="icY" style="width:auto">${yrs.map(y=>`<option ${y===Y?"selected":""}>${y}</option>`).join("")}</select><div id="icP" class="grow" style="min-width:180px"></div></div>
+ ${I&&I.statut==="termine"?`<p class="note" style="margin:0 0 8px">Décompte ${Y} terminé le ${dfr(I.fin)}. Tu peux corriger des quantités : l'inventaire sera ajusté de la différence.</p>`:`<p class="note" style="margin:0 0 8px">Inscris la quantité comptée de chaque article. Tout est sauvegardé au fur et à mesure : tu peux fermer et reprendre plus tard. « Supposé » est la quantité que la plateforme a en stock.</p>`}
+ <div class="seg" id="icT" style="margin-bottom:8px"></div><input id="icQ" placeholder="Rechercher un article…" style="margin-bottom:6px" value="${esc(q)}">
+ <div class="list" id="icL"></div></div></div>`;
+  $("#icX").onclick=()=>{clearTimeout(tm);if(tm){tm=null;save()}closeM();render()};
+  $("#icY").onchange=e=>{clearTimeout(tm);Y=e.target.value;S.icY=Y;load();draw()};
+  $("#icQ").oninput=e=>{q=e.target.value.toLowerCase();list()};
+  $("#icOk").onclick=()=>invFinish(Y,D,()=>{clearTimeout(tm)});
+  prog();list()};
+ draw()}
+async function invFinish(Y,D,stop){const M=matList(),I0=invAll()[Y]||{},old=I0.statut==="termine"?(I0.lignes||{}):null,miss=M.filter(m=>D[m.id]==null);
+ const det=`<p>Les quantités en stock seront remplacées par les quantités comptées${old?" (ajustées de la différence avec le décompte précédent)":""}.</p>${miss.length?`<p><b>${miss.length} article${miss.length>1?"s":""} non compté${miss.length>1?"s":""}</b> : ${miss.length>1?"ils garderont":"il gardera"} sa quantité actuelle et ${miss.length>1?"seront":"sera"} indiqué${miss.length>1?"s":""} « non compté » dans le rapport.</p>`:""}`;
+ if(!await ask(`Terminer le décompte de l'inventaire ${Y}?`,"Terminer",false,det))return;stop();
+ try{const o=JSON.parse(JSON.stringify(cfg())),prev=((o.inventaires||{})[String(+Y-1)]||{}),pl=prev.statut==="termine"?(prev.lignes||{}):null,cons=invConsYear(Y),L={};let n=0;
+  (o.materiel||[]).filter(m=>m.actif!==false).forEach(m=>{const ol=old&&old[m.id],cpt=D[m.id]!=null?r2(+D[m.id]):null,att=ol?ol.att:r2(+m.stock||0),st=r2(+m.stock||0);let ns=st;
+   if(!ol){if(cpt!=null)ns=cpt}else{const was=ol.cpt!=null?ol.cpt:ol.att,now=cpt!=null?cpt:ol.att;ns=r2(st+now-was)}
+   if(ns!==st){m.stock=ns;n++}
+   L[m.id]={nom:m.nom,cat:invTab(m),unite:m.unite||"",pu:+m.prixUnite||0,att,cpt,cons:cons[m.id]||0,anc:pl&&pl[m.id]&&pl[m.id].cpt!=null?pl[m.id].cpt:null}});
+  o.inventaires=o.inventaires||{};o.inventaires[Y]={...(o.inventaires[Y]||{}),statut:"termine",fin:today(),finPar:S.me||"",debut:(o.inventaires[Y]||{}).debut||today(),cpt:{...D},lignes:L};
+  await S.db.doc("config/entreprise").set(o);closeM();toast(`Inventaire ${Y} terminé · ${n} quantité${n>1?"s":""} mise${n>1?"s":""} à jour`);render()}catch(e){fail(e)}}
+function invRows(I){const L=Object.values(I.lignes||{}).map(l=>{const man=l.cpt==null?null:r2(l.att-l.cpt);return{...l,man,val:man==null?0:r2(man*l.pu),ach:l.anc==null?null:r2(l.att-(l.anc-l.cons))}});return L.sort((a,b)=>a.nom.localeCompare(b.nom,"fr"))}
+function invAnnHTML(Y){const r=role();if(!["admin","compta"].includes(r)||S.preview)return"";const I=invAll()[Y];
+ if(!I)return r==="admin"?`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 4px">📦 Inventaire annuel ${Y}</h3><p class="note" style="margin:0">Aucun décompte pour ${Y}. Fais-le dans <b>Inventaire → 📋 Mise à jour de l'inventaire</b>.</p></div>`:"";
+ if(I.statut!=="termine"){const t=matList().length,n=matList().filter(m=>(I.cpt||{})[m.id]!=null).length;return`<div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 4px">📦 Inventaire annuel ${Y}</h3><p class="note" style="margin:0">Décompte en cours : ${n} / ${t} articles comptés.${r==="admin"?" Termine-le dans Inventaire → Mise à jour de l'inventaire.":""}</p></div>`}
+ const R=invRows(I),C=R.filter(l=>l.cpt!=null),miss=C.filter(l=>l.man>0),sur=C.filter(l=>l.man<0),vm=r2(miss.reduce((a,l)=>a+l.val,0)),vc=r2(C.reduce((a,l)=>a+l.cpt*l.pu,0)),top=miss.slice().sort((a,b)=>b.val-a.val).slice(0,5);
+ return`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">📦 Inventaire annuel ${Y}</h3><button class="btn p" id="invRp">Voir le rapport</button></div><p class="note" style="margin:4px 0 10px">Décompte terminé le ${dfr(I.fin)}${I.finPar&&whoName(I.finPar)?" par "+esc(whoName(I.finPar)):""}.</p>
+ <div class="stats five st3" style="margin-bottom:${top.length?10:0}px"><div class="stat"><b>${C.length} / ${R.length}</b><span>Articles comptés</span></div><div class="stat"><b>${money(vc)}</b><span>Valeur de l'inventaire compté (prix coûtant)</span></div><div class="stat ${miss.length?"alert":""}"><b>${money(vm)}</b><span>Manquants : ${miss.length} article${miss.length>1?"s":""}</span></div>${sur.length?`<div class="stat"><b>${sur.length}</b><span>Article${sur.length>1?"s":""} en surplus</span></div>`:""}</div>
+ ${top.length?`<div class="kvl">${top.map(l=>`<span>${esc(l.nom)}</span><b class="due">Manque ${fq(l.man)} · ${money(l.val)}</b>`).join("")}</div>`:""}</div>`}
+function invReport(Y){const I=invAll()[Y];if(!I)return;const R=invRows(I),hasA=R.some(l=>l.anc!=null),cats=["Consommable","Outillage","Autre"].filter(c=>R.some(l=>l.cat===c));
+ const td="padding:5px 8px;border-bottom:1px solid #e6eaee;text-align:right;white-space:nowrap",th="padding:6px 8px;text-align:right;font-weight:600;background:#16181a;color:#fff;white-space:nowrap";
+ const nb=v=>v==null?"—":fq(v);
+ const tbl=c=>{const L=R.filter(l=>l.cat===c),vm=r2(L.filter(l=>l.man>0).reduce((a,l)=>a+l.val,0));return`<h4 style="margin:18px 0 6px">${esc(c)}</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="${th};text-align:left">Article</th><th style="${th}">Ancien inventaire</th><th style="${th}">Consommé ${Y}</th>${hasA?`<th style="${th}">Achats et ajust.</th>`:""}<th style="${th}">Supposé</th><th style="${th}">Nouvel inventaire</th><th style="${th}">Manquant</th><th style="${th}">Valeur manquante</th></tr></thead><tbody>
+ ${L.map(l=>`<tr><td style="${td};text-align:left;white-space:normal"><b>${esc(l.nom)}</b>${l.unite?` <span style="color:#6b737c">(${esc(l.unite)})</span>`:""}</td><td style="${td}">${nb(l.anc)}</td><td style="${td}">${fq(l.cons)}</td>${hasA?`<td style="${td}">${l.ach==null?"—":(l.ach>0?"+":"")+fq(l.ach)}</td>`:""}<td style="${td}">${fq(l.att)}</td><td style="${td};font-weight:600">${l.cpt==null?`<span style="color:#6b737c;font-weight:400">non compté</span>`:fq(l.cpt)}</td><td style="${td};font-weight:600;color:${l.man>0?"#c92a2a":l.man<0?"#2b8a3e":"inherit"}">${l.man==null?"—":l.man>0?fq(l.man):l.man<0?"surplus "+fq(-l.man):"0"}</td><td style="${td}">${l.man>0?money(l.val):"—"}</td></tr>`).join("")}
+ <tr><td style="${td};text-align:left;font-weight:700" colspan="${hasA?7:6}">Total ${esc(c.toLowerCase())} manquant</td><td style="${td};font-weight:700">${money(vm)}</td></tr></tbody></table></div>`};
+ const C=R.filter(l=>l.cpt!=null),vm=r2(C.filter(l=>l.man>0).reduce((a,l)=>a+l.val,0)),vc=r2(C.reduce((a,l)=>a+l.cpt*l.pu,0));
+ $("#modal").innerHTML=`<div class="modal"><div class="box wide"><h3>Inventaire annuel ${Y}</h3><div class="mfoot"><button class="btn g" id="irX">Fermer</button><button class="btn p" id="irP">Imprimer / PDF</button></div>
+ <div class="rst"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #7ab800;padding-bottom:8px"><div><div style="font-size:22px;font-weight:700">Rapport d'inventaire ${Y}</div><div style="color:#5a626b">${esc(cfg().nom||"Action Trauma")}</div></div><div style="text-align:right;color:#5a626b;font-size:12.5px">Décompte terminé le ${dfr(I.fin)}${I.finPar&&whoName(I.finPar)?`<br>par ${esc(whoName(I.finPar))}`:""}</div></div>
+ <div style="display:flex;gap:22px;flex-wrap:wrap;margin:12px 0 4px;font-size:13px"><span>Articles comptés : <b>${C.length} / ${R.length}</b></span><span>Valeur du nouvel inventaire : <b>${money(vc)}</b></span><span>Valeur manquante : <b style="color:#c92a2a">${money(vm)}</b></span></div>
+ <p style="color:#6b737c;font-size:11.5px;margin:6px 0 0">Consommé : matériel facturé sur les évènements de ${Y}. Supposé : quantité en stock dans la plateforme au moment du décompte. Manquant = supposé − nouvel inventaire. Valeur au prix coûtant.${hasA?" Achats et ajustements = supposé − (ancien − consommé).":" Premier décompte : aucun inventaire précédent enregistré."}</p>
+ ${cats.map(tbl).join("")}</div></div></div>`;
+ $("#irX").onclick=closeM;$("#irP").onclick=()=>{document.body.classList.add("printrs");const off=()=>{document.body.classList.remove("printrs");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);try{window.print()}catch(_){toast("Impression non disponible dans cette vue.")}setTimeout(off,60000)}}
 /* ---------- statistiques ---------- */
 function invStats(bars){const M=matList();if(!M.length)return"";const cv=m=>(+m.stock||0)*(+m.prixUnite||0),sv=m=>(+m.stock||0)*(+m.prix||0);
  const byC={};M.forEach(m=>{const c=m.categorie||"Sans catégorie";byC[c]=byC[c]||{n:0,v:0,s:0,q:0,bas:0};byC[c].n++;byC[c].v+=cv(m);byC[c].s+=sv(m);byC[c].q+=+m.stock||0;if(invEtat(m)[0]==="bas")byC[c].bas++});
@@ -1951,7 +2015,7 @@ function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.doc
  const top=(o,n)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n),bars=(arr,fmt,off=0)=>{const m=Math.max(1,...arr.map(x=>x[1]));return arr.map(([k,v],i)=>`<div class="bar2"><span class="bl"><b class="dot" style="background:${PAL[(i+off)%PAL.length]}"></b>${esc(k)}</span><span class="bt"><i style="width:${Math.max(1,v/m*100)}%;background:${PAL[(i+off)%PAL.length]}"></i></span><span class="bv">${fmt(v)}</span></div>`).join("")||`<p class="note">Aucune donnée.</p>`};
  const H=v=>fq(r2(v))+" h",K=(t,v,sub,cls="")=>`<div class="stat ${cls}"><b>${v}</b><span>${t}${sub?`<br><small>${sub}</small>`:""}</span></div>`;
  $("#app").innerHTML=`<div class="ehead"><div><h2>Statistiques ${Y}</h2><p class="note" style="margin:4px 0 0">Selon la date des factures. Brouillons et factures annulées exclus.</p></div><div class="chips">${ys.map(v=>`<button class="chip ${v===Y?"on":""}" data-sy="${v}">${v}</button>`).join("")}</div></div>
- ${rapportsHTML()}<h3 class="sh3"><i style="background:#7ab800"></i>Revenus</h3><div class="stats k1">
+ ${rapportsHTML()}${invAnnHTML(Y)}<h3 class="sh3"><i style="background:#7ab800"></i>Revenus</h3><div class="stats k1">
  ${K("Facturé avant taxes",money(ht),evo===null?"":`${evo>=0?"+":""}${evo} % vs ${P}${cut<"12-31"?" à la même date":""} (${money(htPs)})`)}${K("Facturé taxes incluses",money(ttc))}${K("TPS perçue",money(tps),"à remettre")}${K("TVQ perçue",money(tvq),"à remettre")}
  ${K("Encaissé (factures payées)",money(sum(paid,"total")),paid.length+" factures")}${K("À recevoir",money(sum(open,"total")),open.length+" factures",open.length?"alert":"")}${K("En retard",money(sum(late,"total")),late.length+" factures",late.length?"alert":"")}${K("Facture moyenne",money(F.length?ht/F.length:0),F.length+" factures · "+nOrg+" clients")}</div>
  ${projHTML(Y)}
@@ -1973,7 +2037,7 @@ function renderStats(){const c=cfg(),ys=[...new Set([today().slice(0,4),...S.doc
  <div class="card"><h3>Heures par employé</h3>${bars(top(emp,8).map(([k,v])=>[empName(k),v]),H,6)}</div>
  <div class="card"><h3>Indicateurs</h3><div class="kvl"><span>Évènements facturés</span><b>${F.length}</b><span>Taux horaire moyen facturé</span><b>${money(HCATS.reduce((a,k)=>a+hb[k],0)?F.reduce((a,d)=>a+(d.lignes||[]).filter(l=>HCATS.includes(l.svc)).reduce((x,l)=>x+l.qte*l.tarif,0),0)/HCATS.reduce((a,k)=>a+hb[k],0):0)} / h</b><span>Coût salarial moyen</span><b>${money(HCATS.reduce((a,k)=>a+hrs[k],0)?(pay-trans)/HCATS.reduce((a,k)=>a+hrs[k],0):0)} / h</b><span>Matériel refacturé</span><b>${money(mat[0])}</b><span>Employés ayant travaillé</span><b>${Object.keys(emp).length}</b></div></div></div>${invStats(bars)}`;
  document.querySelectorAll("[data-sy]").forEach(b=>b.onclick=()=>{S.sy=b.dataset.sy;render()});
- bindRapports();
+ bindRapports();if($("#invRp"))$("#invRp").onclick=()=>invReport(Y);
  if($("#rentAll"))$("#rentAll").onclick=()=>{S.rentAll=!S.rentAll;render()};
 }
 
