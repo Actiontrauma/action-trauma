@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261230165401">
+<link rel="manifest" href="manifest.webmanifest?v=20261230171020">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230165401">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230171020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261230165401"></script>
-<script src="standalone.js?v=20261230165401"></script>
+<script src="config.js?v=20261230171020"></script>
+<script src="standalone.js?v=20261230171020"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1845,7 +1845,7 @@ function svcModal(k,sec0){const c=cfg(),isNew=!k,v=isNew?{nom:"",detail:"",unite
 /* ---------- matériel ---------- */
 const m4=v=>{v=+v||0;return v>0&&v<1?"$"+v.toFixed(4).replace(".",","):money(v)};
 const invEtat=m=>{const st=+m.stock||0;if(+m.min&&st<+m.min)return["bas","À commander"];if(+m.max&&st>+m.max)return["haut","Surplus"];return["ok","OK"]};
-function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.invE||"",tabOf=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre",tabs=["Consommable","Outillage",...(ALL.some(m=>tabOf(m)==="Autre")?["Autre"]:[])],tab=tabs.includes(S.invT)?S.invT:"Consommable";S.invT=tab;const all=ALL.filter(m=>tabOf(m)===tab);
+function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.invE||"",tabOf=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Formation"?"Formation":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre",tabs=["Consommable","Outillage","Formation",...(ALL.some(m=>tabOf(m)==="Autre")?["Autre"]:[])],tab=tabs.includes(S.invT)?S.invT:"Consommable";S.invT=tab;const all=ALL.filter(m=>tabOf(m)===tab);
  const L=all.filter(m=>(!fe||invEtat(m)[0]===fe)&&(!q||[m.nom,m.code,m.fournisseur].join(" ").toLowerCase().includes(q)));
  const val=r2(all.reduce((a,m)=>a+(+m.stock||0)*(+m.prixUnite||0),0)),bas=all.filter(m=>invEtat(m)[0]==="bas").length;
  $("#app").innerHTML=`<div class="ehead"><div><h2>Inventaire</h2></div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mCount">📋 ${(()=>{const I=invAll()[S.icY||invDefY()];return I&&I.statut!=="termine"?`Reprendre le décompte (${matList().filter(m=>(I.cpt||{})[m.id]!=null).length}/${matList().length})`:"Mise à jour de l'inventaire"})()}</button><button class="btn p" id="mNew">+ Nouvel article</button></div></div>
@@ -1866,7 +1866,7 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
  const n2=v=>v===""||v==null?"":fq(v);
  $("#modal").innerHTML=`<div class="modal"><div class="box"><h3>${id?esc(m.nom):"Nouvel article"}</h3><div class="grid">
  <div class="wide"><label for="x-n">Article</label><input id="x-n" value="${esc(m.nom)}"></div>
- <div><label for="x-c">Catégorie</label><select id="x-c">${[...new Set(["Consommable","Outillage",...(m.categorie?[m.categorie]:[])])].map(c=>`<option value="${esc(c)}" ${(m.categorie||"Consommable")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+ <div><label for="x-c">Catégorie</label><select id="x-c">${[...new Set(["Consommable","Outillage","Formation",...(m.categorie?[m.categorie]:[])])].map(c=>`<option value="${esc(c)}" ${(m.categorie||"Consommable")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
  <div><label for="x-co">Code produit</label><input id="x-co" value="${esc(m.code||"")}"></div>
  <div class="wide"><label for="x-f">Fournisseur</label><input id="x-f" value="${esc(m.fournisseur||"")}"></div>
  <div><label for="x-qa">Quantité par achat</label><input id="x-qa" inputmode="decimal" value="${n2(m.qteAchat)}"></div>
@@ -1888,7 +1888,7 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
 }
 
 /* ---------- inventaire annuel : décompte et rapport ---------- */
-const invTab=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre";
+const invTab=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Formation"?"Formation":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre";
 const dfr=d=>d?String(d).slice(0,10).split("-").reverse().join("/"):"";
 const invAll=()=>(cfg().inventaires||{});
 const invDefY=()=>{const y=+today().slice(0,4);return String(+today().slice(5,7)>=10?y:y-1)};
@@ -1902,7 +1902,7 @@ function invCountModal(){if(role()!=="admin")return;let Y=S.icY||invDefY(),tab="
  const att=m=>{const I=curInv();return I&&I.statut==="termine"&&I.lignes&&I.lignes[m.id]?I.lignes[m.id].att:r2(+m.stock||0)};
  const ec=m=>{if(D[m.id]==null)return"";const x=r2(D[m.id]-att(m));return x<0?`<span style="color:#c92a2a;font-weight:600">Manque ${fq(-x)}</span>`:x>0?`<span style="color:#2b8a3e;font-weight:600">+${fq(x)}</span>`:`<span class="note">✓</span>`};
  const prog=()=>{const n=done(),t=M().length;$("#icP").innerHTML=`<b>${n}</b> / ${t} articles comptés<div style="height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${t?Math.round(n/t*100):0}%;background:#7ab800"></div></div>`};
- const list=()=>{const tabs=["Consommable","Outillage",...(M().some(m=>invTab(m)==="Autre")?["Autre"]:[])];if(!tabs.includes(tab))tab="Consommable";
+ const list=()=>{const tabs=["Consommable","Outillage","Formation",...(M().some(m=>invTab(m)==="Autre")?["Autre"]:[])];if(!tabs.includes(tab))tab="Consommable";
   const L=M().filter(m=>invTab(m)===tab&&(!q||[m.nom,m.code].join(" ").toLowerCase().includes(q)));
   $("#icT").innerHTML=tabs.map(t=>{const a=M().filter(m=>invTab(m)===t);return`<button class="${t===tab?"on":""}" data-ict="${t}">${t} <span class="note">${a.filter(m=>D[m.id]!=null).length}/${a.length}</span></button>`}).join("");
   $("#icL").innerHTML=L.length?L.map(m=>`<div class="icr" style="display:grid;grid-template-columns:minmax(0,1fr) 78px 96px 92px;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.unite].filter(Boolean).map(esc).join(" · ")}</div></span><span class="note" style="text-align:right">Supposé<br><b style="color:var(--ink,inherit)">${fq(att(m))}</b></span><input data-ic="${esc(m.id)}" inputmode="decimal" placeholder="Compté" aria-label="Quantité comptée : ${esc(m.nom)}" value="${D[m.id]!=null?fq(D[m.id]):""}" style="text-align:right"><span data-ice="${esc(m.id)}" style="text-align:right;font-size:12.5px">${ec(m)}</span></div>`).join(""):`<div class="empty">Aucun article.</div>`;
@@ -1937,7 +1937,7 @@ function invAnnHTML(Y){const r=role();if(!["admin","compta"].includes(r)||S.prev
  return`<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">📦 Inventaire annuel ${Y}</h3><button class="btn p" id="invRp">Voir le rapport</button></div><p class="note" style="margin:4px 0 10px">Décompte terminé le ${dfr(I.fin)}${I.finPar&&whoName(I.finPar)?" par "+esc(whoName(I.finPar)):""}.</p>
  <div class="stats five st3" style="margin-bottom:${top.length?10:0}px"><div class="stat"><b>${C.length} / ${R.length}</b><span>Articles comptés</span></div><div class="stat"><b>${money(vc)}</b><span>Valeur de l'inventaire compté (prix coûtant)</span></div><div class="stat ${miss.length?"alert":""}"><b>${money(vm)}</b><span>Manquants : ${miss.length} article${miss.length>1?"s":""}</span></div>${sur.length?`<div class="stat"><b>${sur.length}</b><span>Article${sur.length>1?"s":""} en surplus</span></div>`:""}</div>
  ${top.length?`<div class="kvl">${top.map(l=>`<span>${esc(l.nom)}</span><b class="due">Manque ${fq(l.man)} · ${money(l.val)}</b>`).join("")}</div>`:""}</div>`}
-function invReport(Y){const I=invAll()[Y];if(!I)return;const R=invRows(I),hasA=R.some(l=>l.anc!=null),cats=["Consommable","Outillage","Autre"].filter(c=>R.some(l=>l.cat===c));
+function invReport(Y){const I=invAll()[Y];if(!I)return;const R=invRows(I),hasA=R.some(l=>l.anc!=null),cats=["Consommable","Outillage","Formation","Autre"].filter(c=>R.some(l=>l.cat===c));
  const td="padding:5px 8px;border-bottom:1px solid #e6eaee;text-align:right;white-space:nowrap",th="padding:6px 8px;text-align:right;font-weight:600;background:#16181a;color:#fff;white-space:nowrap";
  const nb=v=>v==null?"—":fq(v);
  const tbl=c=>{const L=R.filter(l=>l.cat===c),vm=r2(L.filter(l=>l.man>0).reduce((a,l)=>a+l.val,0));return`<h4 style="margin:18px 0 6px">${esc(c)}</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead><tr><th style="${th};text-align:left">Article</th><th style="${th}">Ancien inventaire</th><th style="${th}">Consommé ${Y}</th>${hasA?`<th style="${th}">Achats et ajust.</th>`:""}<th style="${th}">Supposé</th><th style="${th}">Nouvel inventaire</th><th style="${th}">Manquant</th><th style="${th}">Valeur manquante</th></tr></thead><tbody>
