@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261230153411">
+<link rel="manifest" href="manifest.webmanifest?v=20261230165401">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230153411">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230165401">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261230153411"></script>
-<script src="standalone.js?v=20261230153411"></script>
+<script src="config.js?v=20261230165401"></script>
+<script src="standalone.js?v=20261230165401"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -341,7 +341,7 @@ const PAL=["#7ab800","#16a59a","#2f80ed","#7b5cd6","#e0559b","#f08c2e","#e5b700"
 const UNITS=["heure","jour","kilomètre","unité","forfait","personne","nuit"];
 const uShort=u=>({kilomètre:"km",km:"km",jours:"jours"}[u]||u||"");
 const uLab=u=>u?"$/"+(u==="jours"?"jour":u==="km"?"kilomètre":u):"$";
-const isPast=y=>String(y)<today().slice(0,4),LOCKT="Année terminée : ce montant ne peut plus être modifié.";
+const isPast=y=>String(y)<today().slice(0,4)||!!(S.cfg&&S.cfg.anneeFermee&&String(y)<=String(S.cfg.anneeFermee)),LOCKT="Année terminée : ce montant ne peut plus être modifié.";
 async function claimOwner(){if(S._own||!S.isOwner||!S.me||cfg().ownerId)return;S._own=true;try{await S.db.doc("config/entreprise").update({ownerId:S.me})}catch(e){S._own=false}}
 async function repairLinks(){if(S._rep||role()!=="admin")return;S._rep=true;for(const q of S.docs.filter(d=>d.type==="soumission"&&d.factureId)){const f=S.docs.find(x=>x.id===q.factureId);if(f&&f.sourceId&&f.sourceId!==q.id){try{await S.db.collection("docs").doc(q.id).update({factureId:null})}catch(e){}}}}
 async function migrateCfg(){if(S._mig||role()!=="admin")return;const c=cfg();if(c.catConsommable&&c.chefsInit)return;S._mig=true;const o=JSON.parse(JSON.stringify(c));
@@ -1805,7 +1805,7 @@ function renderTarifs(){const c=cfg(),ys=gridYears(),cur=S.ty&&ys.includes(S.ty)
 async function saveCfg(o,msg){try{await S.db.doc("config/entreprise").set(o);if(msg)toast(msg)}catch(e){fail(e)}}
 function renderServices(){const c=cfg(),ys=shownYears(),list=svcList(),gone=svcList(true).filter(([k,v])=>v.actif===false);
  const rate=(k,y)=>{const g=c.grilles[y]||{};return g[k]!=null?money(g[k]):"–"};
- $("#app").innerHTML=`<div class="ehead stick"><div><h2>Services</h2><p class="note" style="margin:4px 0 0">Ce que tu peux ajouter dans les soumissions et factures. Les flèches changent l'ordre d'affichage sur les documents.</p></div><div class="actions"><button class="btn" id="svYear">+ Tarifs ${(+ys[ys.length-1]||+today().slice(0,4))+1}</button></div></div>
+ $("#app").innerHTML=`<div class="ehead stick"><div><h2>Services</h2><p class="note" style="margin:4px 0 0">Ce que tu peux ajouter dans les soumissions et factures. Les flèches changent l'ordre d'affichage sur les documents.</p></div><div class="actions">${(()=>{const cy=today().slice(0,4);return role()!=="admin"?"":c.anneeFermee===cy?`<button class="btn g" id="svLock" data-lk="0">🔓 Déverrouiller ${cy}</button>`:isPast(cy)?"":`<button class="btn g" id="svLock" data-lk="1">🔒 Verrouiller ${cy}</button>`})()}<button class="btn" id="svYear">+ Tarifs ${(+ys[ys.length-1]||+today().slice(0,4))+1}</button></div></div>
  ${SECS.map(([sec,titre,col])=>`<div class="card"><div class="bar" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">${titre}</h3><button class="btn" data-addsec="${sec}">+ Ajouter${sec==="service"?" un service":" une dépense"}</button></div><div class="list">
  <div class="srow ehd svh"><span>${col}</span><span>Unité</span>${ys.map(y=>`<span class="r">${isPast(y)?"🔒 ":""}Tarif ${y}</span>`).join("")}<span></span></div>
  ${list.filter(([k,v])=>secOf(v)===sec).map(([k,v],i,arr)=>`<div class="srow svrow${v.prixLibre?" lib":""}" data-sv="${k}"><div class="svn"><b>${esc(v.nom)}</b></div><span class="svu">${v.prixLibre?"–":uLab(v.unite)}</span>${ys.map(y=>`<span class="r svr" data-y="${y}">${v.prixLibre?"–":rate(k,y)}</span>`).join("")}<span class="r svar"><button class="btn g" data-up="${k}" ${i?"":"disabled"} aria-label="Monter">↑</button><button class="btn g" data-dn="${k}" ${i<arr.length-1?"":"disabled"} aria-label="Descendre">↓</button></span>${v.detail||v.prixLibre||v.heures?`<div class="note svd">${v.heures?'<span class="svtag">Heures des employés</span>':""}${v.prixLibre?'<span class="svtag lib">Montant libre</span>':""}${esc(v.detail||"")}</div>`:""}</div>`).join("")}</div></div>`).join("")}
@@ -1814,6 +1814,7 @@ function renderServices(){const c=cfg(),ys=shownYears(),list=svcList(),gone=svcL
  document.querySelectorAll(".srow.ehd").forEach(r=>r.style.gridTemplateColumns=`minmax(0,2fr) 110px ${ys.map(()=>"110px").join(" ")} 96px`);
  document.querySelectorAll("[data-addsec]").forEach(b=>b.onclick=()=>svcModal(null,b.dataset.addsec));
  $("#svYear").onclick=()=>addYear("tarifs");
+ if($("#svLock"))$("#svLock").onclick=async()=>{const cy=today().slice(0,4),lk=$("#svLock").dataset.lk==="1";if(!await ask(lk?`Verrouiller l'année ${cy}?`:`Déverrouiller l'année ${cy}?`,lk?"Verrouiller":"Déverrouiller",false,lk?`<p>Comme pour les années précédentes, les tarifs ${cy} des services, les tarifs ${cy} des clients et les salaires ${cy} ne pourront plus être modifiés.</p><p>Tu pourras déverrouiller jusqu'au 31 décembre; ensuite l'année reste verrouillée pour de bon.</p>`:"")) return;const o=JSON.parse(JSON.stringify(cfg()));if(lk)o.anneeFermee=cy;else delete o.anneeFermee;await saveCfg(o,lk?`Année ${cy} verrouillée`:`Année ${cy} déverrouillée`)};
  const move=(k,dir)=>{const o=JSON.parse(JSON.stringify(c)),sec=secOf(o.services[k]),arr=svcList().filter(([x,v])=>secOf(v)===sec).map(([x])=>x),i=arr.indexOf(k),j=i+dir;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];const base=SECBASE[sec];arr.forEach((x,n)=>o.services[x].ordre=base+n+1);saveCfg(o)};
  document.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>move(b.dataset.up,-1));document.querySelectorAll("[data-dn]").forEach(b=>b.onclick=()=>move(b.dataset.dn,1));
  document.querySelectorAll("[data-re]").forEach(b=>b.onclick=()=>{const o=JSON.parse(JSON.stringify(c));o.services[b.dataset.re].actif=true;saveCfg(o,"Service réactivé")});
