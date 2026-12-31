@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261231111529">
+<link rel="manifest" href="manifest.webmanifest?v=20261231112023">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231111529">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231112023">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261231111529"></script>
-<script src="standalone.js?v=20261231111529"></script>
+<script src="config.js?v=20261231112023"></script>
+<script src="standalone.js?v=20261231112023"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -325,7 +325,7 @@ input:disabled.lk{background:light-dark(#f1f3f5,#1b2532);color:var(--mute);curso
   <div class="actions"><a href="#parametres" class="gear" id="gear" title="Paramètres" aria-label="Paramètres"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a></div>
  </div>
  <div id="hNext"></div>
- <nav id="nav"><a href="#soumissions" data-v="soumission">Soumissions</a><a href="#factures" data-v="facture">Factures</a><a href="#evenements" data-v="evenements">Évènements</a><a href="#moi" data-v="moi">Statistiques</a><a href="#clients" data-v="clients">Clients</a><a href="#employes" data-v="employes">Employés</a><a href="#services" data-v="services">Services</a><a href="#materiel" data-v="materiel">Inventaire</a><a href="#statistiques" data-v="statistiques">Statistiques</a><a href="#rapports" data-v="rapports">Rapport</a><a href="#cfactures" data-v="cfact">Factures</a><a href="#recevoir" data-v="recevoir">À recevoir</a><a href="#paies" data-v="paies">Paies</a><a href="#quarts" data-v="quarts">Quarts</a><a href="#mesquarts" data-v="mesquarts">Mes quarts</a><a href="#combler" data-v="combler">Quarts à combler</a><a href="#fiche" data-v="fiche">Ma fiche</a><a href="#utilisateurs" data-v="utilisateurs">Utilisateurs</a></nav>
+ <nav id="nav"><a href="#soumissions" data-v="soumission">Soumissions</a><a href="#factures" data-v="facture">Factures</a><a href="#evenements" data-v="evenements">Évènements</a><a href="#moi" data-v="moi">Statistiques</a><a href="#clients" data-v="clients">Clients</a><a href="#employes" data-v="employes">Employés</a><a href="#services" data-v="services">Services</a><a href="#materiel" data-v="materiel">Inventaire</a><a href="#statistiques" data-v="statistiques">Statistiques</a><a href="#rapports" data-v="rapports">Rapports</a><a href="#cfactures" data-v="cfact">Factures</a><a href="#recevoir" data-v="recevoir">À recevoir</a><a href="#paies" data-v="paies">Paies</a><a href="#quarts" data-v="quarts">Quarts</a><a href="#mesquarts" data-v="mesquarts">Mes quarts</a><a href="#combler" data-v="combler">Quarts à combler</a><a href="#fiche" data-v="fiche">Ma fiche</a><a href="#utilisateurs" data-v="utilisateurs">Utilisateurs</a></nav>
 </header>
 <main id="app"><div class="empty">Connexion à tes données…</div></main>
 <div id="modal"></div>
@@ -1977,17 +1977,20 @@ function rptPeriods(){const T=today(),cm=T.slice(0,7),cy=T.slice(0,4),ds=S.docs.
  const A=[...new Set(M.map(x=>x.slice(0,4)))].filter(y=>y<cy);return{M:M.reverse(),A:A.reverse()}}
 const rptNew=au=>{const t=Date.parse(today()),a=Date.parse(au);return t-a>0&&t-a<=10*864e5};
 function renderRapports(){const r=role();if(!["admin","compta"].includes(r)){$("#app").innerHTML=`<div class="empty">Accès réservé.</div>`;return}
- const{M,A}=rptPeriods(),ys=[...new Set(M.map(x=>x.slice(0,4)))],Y=S.ry&&ys.includes(S.ry)?S.ry:(ys[0]||today().slice(0,4));S.ry=Y;
+ const{M,A}=rptPeriods(),T=invList().filter(I=>I.statut==="termine").reverse(),cy=today().slice(0,4);
+ const ys=[...new Set([...M.map(x=>x.slice(0,4)),...A,...T.map(I=>I.date.slice(0,4))])].sort(),Y=S.ry&&ys.includes(S.ry)?S.ry:(ys[ys.length-1]||cy);S.ry=Y;
  const row=(ic,t,sub,attr,nw)=>`<div class="talrow"><span class="talic">${ic}</span><span class="taln"><b>${t}</b>${nw?` <span class="pill st-payee" style="margin-left:4px">Nouveau</span>`:""}<div class="note">${sub}</div></span><span class="cfa"><button class="btn p" ${attr}>Voir</button></span></div>`;
  const MM=M.filter(x=>x.startsWith(Y)).map(ym=>{const R=rptCalc(ym+"-01",mEnd(ym));return row("📅",`${MOIS[+ym.slice(5)-1]} ${ym.slice(0,4)}`,`${R.n} évènement${R.n>1?"s":""} facturé${R.n>1?"s":""} · ${money(R.ht)} avant taxes · profit ${money(R.pr)}`,`data-rm="${ym}"`,rptNew(mEnd(ym)))});
- const AA=A.map(y=>{const R=rptCalc(y+"-01-01",y+"-12-31");return row("📘",`Rapport annuel ${y}`,`${R.n} évènements facturés · ${money(R.ht)} avant taxes · profit ${money(R.pr)}`,`data-ra="${y}"`,rptNew(y+"-12-31"))});
- const T=invList().filter(I=>I.statut==="termine").reverse(),II=T.map(I=>{const L=invRows(I),C=L.filter(l=>l.cpt!=null),vm=r2(C.filter(l=>l.man>0).reduce((a,l)=>a+l.val,0));return row("📦",`Inventaire du ${dfr(I.date)}`,`${C.length} / ${L.length} articles comptés · ${vm>0?`<span class="due">Manquants : ${money(vm)}</span>`:"Aucun manquant"}`,`data-ri="${esc(I.id)}"`,rptNew(I.date))});
- $("#app").innerHTML=`<div class="ehead"><div><h2>Rapports</h2><p class="note" style="margin:4px 0 0">Produits automatiquement à partir de tes données : un rapport à la fin de chaque mois, un à la fin de chaque année, et un à chaque mise à jour de l'inventaire.</p></div></div>
- <div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">📅 Rapports mensuels</h3>${ys.length>1?`<div class="chips">${ys.map(v=>`<button class="chip ${v===Y?"on":""}" data-ry="${v}">${v}</button>`).join("")}</div>`:""}</div>${MM.length?`<div class="list">${MM.join("")}</div>`:`<p class="note" style="margin:0">Le premier rapport mensuel apparaîtra à la fin du mois.</p>`}</div>
- <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📘 Rapports annuels</h3>${AA.length?`<div class="list">${AA.join("")}</div>`:`<p class="note" style="margin:0">Le rapport de ${today().slice(0,4)} apparaîtra le 1<sup>er</sup> janvier.</p>`}</div>
- <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📦 Rapports d'inventaire</h3>${II.length?`<div class="list">${II.join("")}</div>`:`<p class="note" style="margin:0">Un rapport apparaîtra ici à chaque mise à jour de l'inventaire terminée.</p>`}</div>
+ const AA=A.filter(y=>y===Y).map(y=>{const R=rptCalc(y+"-01-01",y+"-12-31");return row("📘",`Rapport annuel ${y}`,`${R.n} évènements facturés · ${money(R.ht)} avant taxes · profit ${money(R.pr)}`,`data-ra="${y}"`,rptNew(y+"-12-31"))});
+ const II=T.filter(I=>I.date.startsWith(Y)).map(I=>{const L=invRows(I),C=L.filter(l=>l.cpt!=null),vm=r2(C.filter(l=>l.man>0).reduce((a,l)=>a+l.val,0));return row("📦",`Inventaire du ${dfr(I.date)}`,`${C.length} / ${L.length} articles comptés · ${vm>0?`<span class="due">Manquants : ${money(vm)}</span>`:"Aucun manquant"}`,`data-ri="${esc(I.id)}"`,rptNew(I.date))});
+ const more=MM.length-1,open=!!S.rmAll;
+ $("#app").innerHTML=`<div class="ehead"><div><h2>Rapports ${Y}</h2><p class="note" style="margin:4px 0 0">Produits automatiquement à partir de tes données : un rapport à la fin de chaque mois, un à la fin de chaque année, et un à chaque mise à jour de l'inventaire.</p></div>${ys.length?`<div class="chips">${ys.map(v=>`<button class="chip ${v===Y?"on":""}" data-ry="${v}">${v}</button>`).join("")}</div>`:""}</div>
+ <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📅 Rapports mensuels</h3>${MM.length?`<div class="list">${MM[0]}${open?MM.slice(1).join(""):""}</div>${more>0?`<button class="btn g" id="rmAll" style="margin-top:8px">${open?"▲ Masquer les autres mois":`▼ Voir les autres mois de ${Y} (${more})`}</button>`:""}`:`<p class="note" style="margin:0">${Y===cy?"Le premier rapport mensuel de l'année apparaîtra à la fin du mois.":"Aucun rapport mensuel pour "+Y+"."}</p>`}</div>
+ <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📘 Rapport annuel</h3>${AA.length?`<div class="list">${AA.join("")}</div>`:`<p class="note" style="margin:0">${Y>=cy?`Le rapport annuel ${Y} apparaîtra le 1<sup>er</sup> janvier ${+Y+1}.`:"Aucun rapport annuel pour "+Y+"."}</p>`}</div>
+ <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">📦 Rapports d'inventaire</h3>${II.length?`<div class="list">${II.join("")}</div>`:`<p class="note" style="margin:0">Aucune mise à jour de l'inventaire terminée en ${Y}.</p>`}</div>
  ${rapportsHTML()}`;
- document.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{S.ry=b.dataset.ry;render()});
+ document.querySelectorAll("[data-ry]").forEach(b=>b.onclick=()=>{S.ry=b.dataset.ry;S.rmAll=false;render()});
+ if($("#rmAll"))$("#rmAll").onclick=()=>{S.rmAll=!S.rmAll;render()};
  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>rptOpen("m",b.dataset.rm));
  document.querySelectorAll("[data-ra]").forEach(b=>b.onclick=()=>rptOpen("a",b.dataset.ra));
  document.querySelectorAll("[data-ri]").forEach(b=>b.onclick=()=>invReport(b.dataset.ri));
