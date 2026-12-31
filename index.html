@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261231095640">
+<link rel="manifest" href="manifest.webmanifest?v=20261231100703">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231095640">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231100703">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261231095640"></script>
-<script src="standalone.js?v=20261231095640"></script>
+<script src="config.js?v=20261231100703"></script>
+<script src="standalone.js?v=20261231100703"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1862,7 +1862,7 @@ function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.
  document.querySelectorAll("[data-ie]").forEach(b=>b.onclick=()=>{S.invE=S.invE==="bas"?"":"bas";renderMateriel()});
  document.querySelectorAll("[data-m]").forEach(r=>{r.onclick=()=>matModal(r.dataset.m);r.onkeydown=e=>{if(e.key==="Enter")matModal(r.dataset.m)}});
 }
-function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materiel||[]).find(x=>x.id===id):{nom:"",categorie:dc??"Consommable",code:"",fournisseur:"",qteAchat:1,prixAchat:"",unite:"unité",min:0,max:0,stock:0},cats=[...new Set([...(cfg().materiel||[]).map(x=>x.categorie).filter(Boolean),"Consommable","Outillage"])].sort();
+function matModal(id,dc,after){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materiel||[]).find(x=>x.id===id):{nom:"",categorie:dc??"Consommable",code:"",fournisseur:"",qteAchat:1,prixAchat:"",unite:"unité",min:0,max:0,stock:0},cats=[...new Set([...(cfg().materiel||[]).map(x=>x.categorie).filter(Boolean),"Consommable","Outillage"])].sort();
  const n2=v=>v===""||v==null?"":fq(v);
  $("#modal").innerHTML=`<div class="modal"><div class="box"><h3>${id?esc(m.nom):"Nouvel article"}</h3><div class="grid">
  <div class="wide"><label for="x-n">Article</label><input id="x-n" value="${esc(m.nom)}"></div>
@@ -1881,11 +1881,11 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
  <div class="mfoot">${id?`<button class="btn d" id="xDel">Supprimer</button>`:""}<button class="btn g" id="xX">Annuler</button><button class="btn p" id="xOk">Enregistrer</button></div></div></div>`;
  const num=i=>{const v=parseFloat(($(i).value||"").replace(",","."));return isNaN(v)?0:v},calc=()=>{const qa=num("#x-qa")||1,pu=num("#x-pa")/qa;$("#x-pu").value=m4(pu);$("#x-pv").value=m4(pu*(1+mg));return pu};
  calc();["#x-qa","#x-pa"].forEach(i=>$(i).oninput=calc);
- $("#xX").onclick=closeM;$("#x-n").focus();
+ $("#xX").onclick=()=>{closeM();if(after)after()};$("#x-n").focus();
  if($("#xDel"))$("#xDel").onclick=async()=>{if(!await ask(`Supprimer « ${m.nom} »? Les factures déjà faites le gardent.`,"Supprimer",true))return;const o=JSON.parse(JSON.stringify(cfg()));o.materiel=(o.materiel||[]).filter(x=>x.id!==id);await saveCfg(o,"Article supprimé")};
  $("#xOk").onclick=async()=>{const nom=$("#x-n").value.trim();if(!nom){toast("Indique le nom de l'article.");return}const pu=calc();
   const o=JSON.parse(JSON.stringify(cfg())),list=o.materiel||[],n={...(id?m:{}),id:id||"m"+Date.now().toString(36),nom,categorie:$("#x-c").value.trim(),code:$("#x-co").value.trim(),fournisseur:$("#x-f").value.trim(),qteAchat:num("#x-qa")||1,prixAchat:num("#x-pa"),prixUnite:Math.round(pu*1e4)/1e4,prix:Math.round(pu*(1+mg)*1e4)/1e4,unite:$("#x-u").value.trim()||"unité",stock:num("#x-st"),min:num("#x-mn"),max:num("#x-mx"),notes:$("#x-no").value.trim(),actif:true};
-  o.materiel=id?list.map(x=>x.id===id?n:x):[...list,n];closeM();await saveCfg(o,"Article enregistré")};
+  o.materiel=id?list.map(x=>x.id===id?n:x):[...list,n];closeM();if(after){try{await S.db.doc("config/entreprise").set(o);S.cfg=o;toast("Article enregistré")}catch(e){fail(e)}after(n);return}await saveCfg(o,"Article enregistré")};
 }
 
 /* ---------- inventaire : décomptes datés et rapports ---------- */
@@ -1898,11 +1898,12 @@ const invDraft=()=>invList().filter(I=>I.statut!=="termine").pop()||null;
 const invPrev=I=>invList().filter(x=>x.statut==="termine"&&x.id!==I.id&&(x.date+x.id)<(I.date+I.id)).pop()||null;
 const dPlus=d=>{const t=new Date(d+"T12:00:00");t.setDate(t.getDate()+1);return t.toISOString().slice(0,10)};
 function invConsBetween(du,au){const c={};S.docs.filter(d=>{if(d.type!=="facture"||!d.stockDeduit)return false;const x=(evEnd(d)||d.date||"").slice(0,10);return x>=du&&x<=au}).forEach(d=>Object.entries(d.stockDeduit).forEach(([id,q])=>c[id]=r2((c[id]||0)+(+q||0))));return c}
-function invCountModal(editId){if(role()!=="admin")return;let tab="Consommable",q="",tm=null;
+function invCountModal(editId,opts){if(role()!=="admin")return;let tab=(opts&&opts.tab)||"Consommable",q=(opts&&opts.q)||"",tm=null;
  const dr=editId?null:invDraft(),id=editId||(dr?dr.id:"i"+Date.now().toString(36)),I0=invAll()[id]||{};
  let D={...(I0.cpt||{})},dt=I0.date||(editId?invDate(id,I0):today()),fini=I0.statut==="termine";
  const M=()=>matList(),done=()=>M().filter(m=>D[m.id]!=null).length;
- const save=()=>{clearTimeout(tm);tm=setTimeout(async()=>{tm=null;try{const o=JSON.parse(JSON.stringify(cfg()));o.inventaires=o.inventaires||{};const cur=o.inventaires[id]||{statut:"brouillon",debut:today(),par:S.me||""};cur.cpt={...D};if(!fini)cur.date=dt;o.inventaires[id]=cur;await S.db.doc("config/entreprise").set(o)}catch(e){fail(e)}},900)};
+ const persist=async()=>{try{const o=JSON.parse(JSON.stringify(cfg()));o.inventaires=o.inventaires||{};const cur=o.inventaires[id]||{statut:"brouillon",debut:today(),par:S.me||""};cur.cpt={...D};if(!fini)cur.date=dt;o.inventaires[id]=cur;await S.db.doc("config/entreprise").set(o);S.cfg=o}catch(e){fail(e)}};
+ const save=()=>{clearTimeout(tm);tm=setTimeout(async()=>{tm=null;await persist()},900)};
  const att=m=>{const I=invAll()[id];return fini&&I&&I.lignes&&I.lignes[m.id]?I.lignes[m.id].att:r2(+m.stock||0)};
  const ec=m=>{if(D[m.id]==null)return"";const x=r2(D[m.id]-att(m));return x<0?`<span style="color:#c92a2a;font-weight:600">Manque ${fq(-x)}</span>`:x>0?`<span style="color:#2b8a3e;font-weight:600">+${fq(x)}</span>`:`<span class="note">✓</span>`};
  const prog=()=>{const n=done(),t=M().length;$("#icP").innerHTML=`<b>${n}</b> / ${t} articles comptés<div style="height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${t?Math.round(n/t*100):0}%;background:#7ab800"></div></div>`};
@@ -1916,12 +1917,13 @@ function invCountModal(editId){if(role()!=="admin")return;let tab="Consommable",
  $("#modal").innerHTML=`<div class="modal"><div class="box wide"><h3>${fini?"Corriger le décompte du "+dfr(dt):"Mise à jour de l'inventaire"}</h3><div class="mfoot">${!fini&&dr?`<button class="btn g" id="icDel">Abandonner</button>`:""}<button class="btn g" id="icX">Fermer</button><button class="btn p" id="icOk">${fini?"Enregistrer la correction":"Terminer le décompte"}</button></div>
  <div class="bar" style="flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px"><label for="icD" style="margin:0">Date du décompte</label>${fini?`<b>${dfr(dt)}</b>`:`<input type="date" id="icD" value="${dt}" max="${today()}" style="width:auto">`}<div id="icP" class="grow" style="min-width:180px"></div></div>
  <p class="note" style="margin:0 0 8px">${fini?"Corrige les quantités au besoin : l'inventaire sera ajusté de la différence.":"Inscris la quantité comptée de chaque article. Tout est sauvegardé au fur et à mesure : tu peux fermer et reprendre plus tard. « Supposé » est la quantité que la plateforme a en stock."}</p>
- <div class="seg" id="icT" style="margin-bottom:8px"></div><input id="icQ" placeholder="Rechercher un article…" style="margin-bottom:6px">
+ <div class="seg" id="icT" style="margin-bottom:8px"></div><div class="bar" style="gap:8px;margin-bottom:6px;flex-wrap:nowrap"><input id="icQ" class="grow" placeholder="Rechercher un article…" value="${esc(q)}" style="min-width:0"><button class="btn" id="icNew" style="white-space:nowrap">+ Nouvel article</button></div>
  <div class="list" id="icL"></div></div></div>`;
  $("#icX").onclick=()=>{if(tm){clearTimeout(tm);tm=null;save()}closeM();render()};
  if($("#icD"))$("#icD").onchange=e=>{const v=e.target.value;if(!v||v>today()){toast("Choisis une date d'aujourd'hui ou avant.");e.target.value=dt;return}dt=v;save()};
  if($("#icDel"))$("#icDel").onclick=async()=>{if(!await ask("Abandonner ce décompte?","Abandonner",true,"<p>Les quantités inscrites seront effacées. L'inventaire ne change pas.</p>"))return;clearTimeout(tm);try{const o=JSON.parse(JSON.stringify(cfg()));if(o.inventaires)delete o.inventaires[id];await S.db.doc("config/entreprise").set(o);closeM();toast("Décompte abandonné");render()}catch(e){fail(e)}};
  $("#icQ").oninput=e=>{q=e.target.value.toLowerCase();list()};
+ $("#icNew").onclick=async()=>{const b=$("#icNew");b.disabled=true;if(tm||!invAll()[id]&&(Object.keys(D).length||dt!==today())){clearTimeout(tm);tm=null;await persist()}matModal(null,tab,n=>invCountModal(editId,{tab:n?invTab(n):tab,q}))};
  $("#icOk").onclick=()=>invFinish(id,dt,D,()=>{clearTimeout(tm);tm=null});
  prog();list()}
 async function invFinish(id,dt,D,stop){const M=matList(),I0=invAll()[id]||{},old=I0.statut==="termine"?(I0.lignes||{}):null,miss=M.filter(m=>D[m.id]==null);
