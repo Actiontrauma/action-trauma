@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261230202345">
+<link rel="manifest" href="manifest.webmanifest?v=20261231095347">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261230202345">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231095347">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261230202345"></script>
-<script src="standalone.js?v=20261230202345"></script>
+<script src="config.js?v=20261231095347"></script>
+<script src="standalone.js?v=20261231095347"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1845,17 +1845,17 @@ function svcModal(k,sec0){const c=cfg(),isNew=!k,v=isNew?{nom:"",detail:"",unite
 /* ---------- matériel ---------- */
 const m4=v=>{v=+v||0;return v>0&&v<1?"$"+v.toFixed(4).replace(".",","):money(v)};
 const invEtat=m=>{const st=+m.stock||0;if(+m.min&&st<+m.min)return["bas","À commander"];if(+m.max&&st>+m.max)return["haut","Surplus"];return["ok","OK"]};
-function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.invE||"",tabOf=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Formation"?"Formation":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre",tabs=["Consommable","Outillage","Formation",...(ALL.some(m=>tabOf(m)==="Autre")?["Autre"]:[])],tab=tabs.includes(S.invT)?S.invT:"Consommable";S.invT=tab;const all=ALL.filter(m=>tabOf(m)===tab);
- const L=all.filter(m=>(!fe||invEtat(m)[0]===fe)&&(!q||[m.nom,m.code,m.fournisseur].join(" ").toLowerCase().includes(q)));
+function renderMateriel(){const ALL=matList(),q=(S.invQ||"").toLowerCase(),fe=S.invE||"",tabOf=m=>m.categorie==="Outillage"?"Outillage":m.categorie==="Formation"?"Formation":m.categorie==="Consommable"||!m.categorie?"Consommable":"Autre",tabs=["Consommable","Outillage","Formation","Autre"],tab=tabs.includes(S.invT)?S.invT:"Consommable";S.invT=tab;const all=ALL.filter(m=>tabOf(m)===tab);
+ const L=all.filter(m=>(!fe||invEtat(m)[0]===fe)&&(!q||[m.nom,m.code,m.fournisseur,m.notes].join(" ").toLowerCase().includes(q)));
  const val=r2(all.reduce((a,m)=>a+(+m.stock||0)*(+m.prixUnite||0),0)),bas=all.filter(m=>invEtat(m)[0]==="bas").length;
  $("#app").innerHTML=`<div class="ehead"><div><h2>Inventaire</h2></div><div class="actions" style="display:flex;gap:8px;flex-wrap:wrap">${invList().some(I=>I.statut==="termine")?`<button class="btn g" id="mHist">🗂 Rapports d'inventaire</button>`:""}<button class="btn" id="mCount">📋 ${(()=>{const I=invDraft();return I?`Reprendre le décompte (${matList().filter(m=>(I.cpt||{})[m.id]!=null).length}/${matList().length})`:"Mise à jour de l'inventaire"})()}</button><button class="btn p" id="mNew">+ Nouvel article</button></div></div>
  <div class="seg" style="margin-bottom:12px">${tabs.map(t=>{const n=ALL.filter(m=>tabOf(m)===t),b=n.filter(m=>invEtat(m)[0]==="bas").length;return`<button class="${t===tab?"on":""}" data-it="${t}">${t} <span class="note">${n.length}</span>${b?` <span class="nb" style="position:static;display:inline-block;background:#e03131;color:#fff;border-radius:9px;padding:0 6px;font-size:11px" title="${b} à commander">${b}</span>`:""}</button>`}).join("")}</div>
  <div class="stats five st3" style="margin-bottom:12px"><div class="stat"><b>${all.length}</b><span>Articles (${tab.toLowerCase()})</span></div><div class="stat"><b>${money(val)}</b><span>Valeur de l'inventaire (prix coûtant)</span></div><div class="stat ${bas?"alert":""}" data-ie="bas" style="cursor:pointer"><b>${bas}</b><span>À commander (sous le minimum)</span></div></div>
  <div class="bar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><input class="grow" id="invQ" placeholder="Rechercher un article, un code, un fournisseur…" value="${esc(S.invQ||"")}"><select id="invE" style="width:auto"><option value="">Tous les états</option><option value="bas" ${fe==="bas"?"selected":""}>À commander</option><option value="ok" ${fe==="ok"?"selected":""}>OK</option><option value="haut" ${fe==="haut"?"selected":""}>Surplus</option></select></div>
  <div class="list"><div class="ivr ehd"><span>Article</span><span class="r">Inventaire</span><span class="r">Min / max</span><span class="r">Coût unitaire</span><span class="r">Prix de vente</span><span></span></div>
- ${L.length?L.map(m=>{const[e,t]=invEtat(m);return`<div class="ivr" data-m="${esc(m.id)}" tabindex="0"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.fournisseur].filter(Boolean).map(esc).join(" · ")}</div></span><span class="r" data-l="Inventaire"><b>${fq(+m.stock||0)}</b></span><span class="r note" data-l="Min / max">${fq(+m.min||0)} / ${fq(+m.max||0)}</span><span class="r" data-l="Coût unitaire">${m4(m.prixUnite)}</span><span class="r" data-l="Prix de vente">${m4(m.prix)}</span><span class="r"><span class="pill ${e==="bas"?"st-bas":e==="haut"?"st-fermee":"st-payee"}">${t}</span></span></div>`}).join(""):`<div class="empty">Aucun article ne correspond.</div>`}</div>
+ ${L.length?L.map(m=>{const[e,t]=invEtat(m);return`<div class="ivr" data-m="${esc(m.id)}" tabindex="0"><span><b>${esc(m.nom)}</b><div class="note">${[m.code,m.fournisseur].filter(Boolean).map(esc).join(" · ")}</div>${m.notes?`<div class="note" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch" title="${esc(m.notes)}">📝 ${esc(m.notes.split("\n")[0])}</div>`:""}</span><span class="r" data-l="Inventaire"><b>${fq(+m.stock||0)}</b></span><span class="r note" data-l="Min / max">${fq(+m.min||0)} / ${fq(+m.max||0)}</span><span class="r" data-l="Coût unitaire">${m4(m.prixUnite)}</span><span class="r" data-l="Prix de vente">${m4(m.prix)}</span><span class="r"><span class="pill ${e==="bas"?"st-bas":e==="haut"?"st-fermee":"st-payee"}">${t}</span></span></div>`}).join(""):`<div class="empty">Aucun article ne correspond.</div>`}</div>
  <p class="note">Le prix de vente (coût unitaire + ${fq(r2((cfg().margeInventaire??0.35)*100))} % de profit) est celui utilisé dans « Matériel consommé » sur les factures. Il est figé sur chaque facture au moment de l'ajout.</p>`;
- $("#mNew").onclick=()=>matModal(null,tab==="Autre"?"":tab);$("#mCount").onclick=()=>invCountModal();if($("#mHist"))$("#mHist").onclick=invHistModal;
+ $("#mNew").onclick=()=>matModal(null,tab);$("#mCount").onclick=()=>invCountModal();if($("#mHist"))$("#mHist").onclick=invHistModal;
  document.querySelectorAll("[data-it]").forEach(b=>b.onclick=()=>{S.invT=b.dataset.it;renderMateriel()});
  const qi=$("#invQ");qi.oninput=()=>{S.invQ=qi.value;const p=qi.selectionStart;renderMateriel();const n=$("#invQ");n.focus();n.setSelectionRange(p,p)};
  $("#invE").onchange=e=>{S.invE=e.target.value;renderMateriel()};
@@ -1866,7 +1866,7 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
  const n2=v=>v===""||v==null?"":fq(v);
  $("#modal").innerHTML=`<div class="modal"><div class="box"><h3>${id?esc(m.nom):"Nouvel article"}</h3><div class="grid">
  <div class="wide"><label for="x-n">Article</label><input id="x-n" value="${esc(m.nom)}"></div>
- <div><label for="x-c">Catégorie</label><select id="x-c">${[...new Set(["Consommable","Outillage","Formation",...(m.categorie?[m.categorie]:[])])].map(c=>`<option value="${esc(c)}" ${(m.categorie||"Consommable")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+ <div><label for="x-c">Catégorie</label><select id="x-c">${[...new Set(["Consommable","Outillage","Formation","Autre",...(m.categorie?[m.categorie]:[])])].map(c=>`<option value="${esc(c)}" ${(m.categorie||"Consommable")===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
  <div><label for="x-co">Code produit</label><input id="x-co" value="${esc(m.code||"")}"></div>
  <div class="wide"><label for="x-f">Fournisseur</label><input id="x-f" value="${esc(m.fournisseur||"")}"></div>
  <div><label for="x-qa">Quantité par achat</label><input id="x-qa" inputmode="decimal" value="${n2(m.qteAchat)}"></div>
@@ -1876,14 +1876,15 @@ function matModal(id,dc){const mg=cfg().margeInventaire??0.35,m=id?(cfg().materi
  <div><label for="x-st">Inventaire actuel</label><input id="x-st" inputmode="decimal" value="${n2(m.stock)}"></div>
  <div><label for="x-u">Unité</label><input id="x-u" value="${esc(m.unite||"unité")}"></div>
  <div><label for="x-mn">Inventaire minimum</label><input id="x-mn" inputmode="decimal" value="${n2(m.min)}"></div>
- <div><label for="x-mx">Inventaire maximum</label><input id="x-mx" inputmode="decimal" value="${n2(m.max)}"></div></div>
+ <div><label for="x-mx">Inventaire maximum</label><input id="x-mx" inputmode="decimal" value="${n2(m.max)}"></div>
+ <div class="wide"><label for="x-no">Notes</label><textarea id="x-no" rows="3" placeholder="Ex. : date d'expiration, emplacement, à vérifier…">${esc(m.notes||"")}</textarea></div></div>
  <div class="mfoot">${id?`<button class="btn d" id="xDel">Supprimer</button>`:""}<button class="btn g" id="xX">Annuler</button><button class="btn p" id="xOk">Enregistrer</button></div></div></div>`;
  const num=i=>{const v=parseFloat(($(i).value||"").replace(",","."));return isNaN(v)?0:v},calc=()=>{const qa=num("#x-qa")||1,pu=num("#x-pa")/qa;$("#x-pu").value=m4(pu);$("#x-pv").value=m4(pu*(1+mg));return pu};
  calc();["#x-qa","#x-pa"].forEach(i=>$(i).oninput=calc);
  $("#xX").onclick=closeM;$("#x-n").focus();
  if($("#xDel"))$("#xDel").onclick=async()=>{if(!await ask(`Supprimer « ${m.nom} »? Les factures déjà faites le gardent.`,"Supprimer",true))return;const o=JSON.parse(JSON.stringify(cfg()));o.materiel=(o.materiel||[]).filter(x=>x.id!==id);await saveCfg(o,"Article supprimé")};
  $("#xOk").onclick=async()=>{const nom=$("#x-n").value.trim();if(!nom){toast("Indique le nom de l'article.");return}const pu=calc();
-  const o=JSON.parse(JSON.stringify(cfg())),list=o.materiel||[],n={...(id?m:{}),id:id||"m"+Date.now().toString(36),nom,categorie:$("#x-c").value.trim(),code:$("#x-co").value.trim(),fournisseur:$("#x-f").value.trim(),qteAchat:num("#x-qa")||1,prixAchat:num("#x-pa"),prixUnite:Math.round(pu*1e4)/1e4,prix:Math.round(pu*(1+mg)*1e4)/1e4,unite:$("#x-u").value.trim()||"unité",stock:num("#x-st"),min:num("#x-mn"),max:num("#x-mx"),actif:true};
+  const o=JSON.parse(JSON.stringify(cfg())),list=o.materiel||[],n={...(id?m:{}),id:id||"m"+Date.now().toString(36),nom,categorie:$("#x-c").value.trim(),code:$("#x-co").value.trim(),fournisseur:$("#x-f").value.trim(),qteAchat:num("#x-qa")||1,prixAchat:num("#x-pa"),prixUnite:Math.round(pu*1e4)/1e4,prix:Math.round(pu*(1+mg)*1e4)/1e4,unite:$("#x-u").value.trim()||"unité",stock:num("#x-st"),min:num("#x-mn"),max:num("#x-mx"),notes:$("#x-no").value.trim(),actif:true};
   o.materiel=id?list.map(x=>x.id===id?n:x):[...list,n];closeM();await saveCfg(o,"Article enregistré")};
 }
 
