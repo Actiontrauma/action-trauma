@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261231100703">
+<link rel="manifest" href="manifest.webmanifest?v=20261231100923">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231100703">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231100923">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261231100703"></script>
-<script src="standalone.js?v=20261231100703"></script>
+<script src="config.js?v=20261231100923"></script>
+<script src="standalone.js?v=20261231100923"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1927,10 +1927,10 @@ function invCountModal(editId,opts){if(role()!=="admin")return;let tab=(opts&&op
  $("#icOk").onclick=()=>invFinish(id,dt,D,()=>{clearTimeout(tm);tm=null});
  prog();list()}
 async function invFinish(id,dt,D,stop){const M=matList(),I0=invAll()[id]||{},old=I0.statut==="termine"?(I0.lignes||{}):null,miss=M.filter(m=>D[m.id]==null);
- const det=`<p>Les quantités en stock seront ${old?"ajustées de la différence avec le décompte enregistré":"remplacées par les quantités comptées"}.</p>${miss.length?`<p><b>${miss.length} article${miss.length>1?"s":""} non compté${miss.length>1?"s":""}</b> : ${miss.length>1?"ils garderont leur":"il gardera sa"} quantité actuelle et ${miss.length>1?"seront indiqués":"sera indiqué"} « non compté » dans le rapport.</p>`:""}`;
+ const det=`<p>Les quantités en stock seront ${old?"ajustées de la différence avec le décompte enregistré":"remplacées par les quantités comptées"}.</p>${miss.length?`<p><b>${miss.length} article${miss.length>1?"s":""} non compté${miss.length>1?"s":""}</b> : ${miss.length>1?"leur":"sa"} quantité supposée sera inscrite comme quantité comptée.</p>`:""}`;
  if(!await ask(old?"Enregistrer la correction?":`Terminer le décompte du ${dfr(dt)}?`,old?"Enregistrer":"Terminer",false,det))return;stop();
  try{const o=JSON.parse(JSON.stringify(cfg())),me={...I0,id,date:dt},prev=old&&I0.du?null:invPrev(me),du=old&&I0.du?I0.du:prev?(dPlus(prev.date)>dt?dt:dPlus(prev.date)):dt.slice(0,4)+"-01-01",pl=old?null:(prev?(prev.lignes||{}):null),cons=old?null:invConsBetween(du,dt),L={};let n=0;
-  (o.materiel||[]).filter(m=>m.actif!==false).forEach(m=>{const ol=old&&old[m.id],cpt=D[m.id]!=null?r2(+D[m.id]):null,att=ol?ol.att:r2(+m.stock||0),st=r2(+m.stock||0);let ns=st;
+  (o.materiel||[]).filter(m=>m.actif!==false).forEach(m=>{const ol=old&&old[m.id],att=ol?ol.att:r2(+m.stock||0),cpt=D[m.id]!=null?r2(+D[m.id]):att,st=r2(+m.stock||0);D[m.id]=cpt;let ns=st;
    if(!old){if(cpt!=null)ns=cpt}else if(ol){const was=ol.cpt!=null?ol.cpt:ol.att,now=cpt!=null?cpt:ol.att;ns=r2(st+now-was)}else if(cpt!=null)ns=cpt;
    if(ns!==st){m.stock=ns;n++}
    L[m.id]=ol?{...ol,nom:m.nom,cat:invTab(m),cpt}:{nom:m.nom,cat:invTab(m),unite:m.unite||"",pu:+m.prixUnite||0,att,cpt,cons:(cons||{})[m.id]||0,anc:pl&&pl[m.id]&&pl[m.id].cpt!=null?pl[m.id].cpt:null}});
