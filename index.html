@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261231095347">
+<link rel="manifest" href="manifest.webmanifest?v=20261231095640">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231095347">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231095640">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261231095347"></script>
-<script src="standalone.js?v=20261231095347"></script>
+<script src="config.js?v=20261231095640"></script>
+<script src="standalone.js?v=20261231095640"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1958,9 +1958,9 @@ function invReport(id){const I0=invAll()[id];if(!I0)return;const I={...I0,id,dat
  $("#irX").onclick=closeM;if($("#irE"))$("#irE").onclick=()=>invCountModal(id);$("#irP").onclick=()=>{document.body.classList.add("printrs");const off=()=>{document.body.classList.remove("printrs");window.removeEventListener("afterprint",off)};window.addEventListener("afterprint",off);try{window.print()}catch(_){toast("Impression non disponible dans cette vue.")}setTimeout(off,60000)}}
 /* ---------- statistiques ---------- */
 function invStats(bars){const M=matList();if(!M.length)return"";const cv=m=>(+m.stock||0)*(+m.prixUnite||0),sv=m=>(+m.stock||0)*(+m.prix||0);
- const byC={};M.forEach(m=>{const c=m.categorie||"Sans catégorie";byC[c]=byC[c]||{n:0,v:0,s:0,q:0,bas:0};byC[c].n++;byC[c].v+=cv(m);byC[c].s+=sv(m);byC[c].q+=+m.stock||0;if(invEtat(m)[0]==="bas")byC[c].bas++});
+ const byC={};["Consommable","Outillage","Formation","Autre"].forEach(c=>byC[c]={n:0,v:0,s:0,q:0,bas:0});M.forEach(m=>{const c=invTab(m);byC[c]=byC[c]||{n:0,v:0,s:0,q:0,bas:0};byC[c].n++;byC[c].v+=cv(m);byC[c].s+=sv(m);byC[c].q+=+m.stock||0;if(invEtat(m)[0]==="bas")byC[c].bas++});
  const tot=r2(M.reduce((a,m)=>a+cv(m),0)),totS=r2(M.reduce((a,m)=>a+sv(m),0)),low=M.filter(m=>invEtat(m)[0]==="bas"),zero=M.filter(m=>!(+m.stock)),topV=M.slice().sort((a,b)=>cv(b)-cv(a)).slice(0,6);
- const C=Object.entries(byC).sort((a,b)=>b[1].v-a[1].v);
+ const C=Object.entries(byC);
  return`<h2 style="margin:26px 0 10px">Inventaire</h2>
  <div class="stats five st3" style="margin-bottom:12px">${C.map(([c,o])=>`<div class="stat"><b>${money(r2(o.v))}</b><span>${esc(c)} · ${o.n} article${o.n>1?"s":""}</span></div>`).join("")}<div class="stat"><b>${money(tot)}</b><span>Valeur totale de l'inventaire (prix coûtant)</span></div></div>
  <div class="grid2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
