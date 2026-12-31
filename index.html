@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20261231100923">
+<link rel="manifest" href="manifest.webmanifest?v=20261231101020">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231100923">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261231101020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20261231100923"></script>
-<script src="standalone.js?v=20261231100923"></script>
+<script src="config.js?v=20261231101020"></script>
+<script src="standalone.js?v=20261231101020"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1907,7 +1907,7 @@ function invCountModal(editId,opts){if(role()!=="admin")return;let tab=(opts&&op
  const att=m=>{const I=invAll()[id];return fini&&I&&I.lignes&&I.lignes[m.id]?I.lignes[m.id].att:r2(+m.stock||0)};
  const ec=m=>{if(D[m.id]==null)return"";const x=r2(D[m.id]-att(m));return x<0?`<span style="color:#c92a2a;font-weight:600">Manque ${fq(-x)}</span>`:x>0?`<span style="color:#2b8a3e;font-weight:600">+${fq(x)}</span>`:`<span class="note">✓</span>`};
  const prog=()=>{const n=done(),t=M().length;$("#icP").innerHTML=`<b>${n}</b> / ${t} articles comptés<div style="height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden"><div style="height:100%;width:${t?Math.round(n/t*100):0}%;background:#7ab800"></div></div>`};
- const tabsOf=()=>["Consommable","Outillage","Formation",...(M().some(m=>invTab(m)==="Autre")?["Autre"]:[])];
+ const tabsOf=()=>["Consommable","Outillage","Formation","Autre"];
  const list=()=>{const tabs=tabsOf();if(!tabs.includes(tab))tab="Consommable";
   const L=M().filter(m=>invTab(m)===tab&&(!q||[m.nom,m.code].join(" ").toLowerCase().includes(q)));
   $("#icT").innerHTML=tabs.map(t=>{const a=M().filter(m=>invTab(m)===t);return`<button class="${t===tab?"on":""}" data-ict="${t}">${t} <span class="note">${a.filter(m=>D[m.id]!=null).length}/${a.length}</span></button>`}).join("");
