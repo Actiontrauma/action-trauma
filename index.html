@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20270102124710">
+<link rel="manifest" href="manifest.webmanifest?v=20270102125210">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20270102124710">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20270102125210">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20270102124710"></script>
-<script src="standalone.js?v=20270102124710"></script>
+<script src="config.js?v=20270102125210"></script>
+<script src="standalone.js?v=20270102125210"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1794,6 +1794,10 @@ function empModal(id,yy){const e=empFull((cfg().employes||[]).find(x=>x.id===id)
  document.querySelectorAll("[data-my]").forEach(b=>b.onclick=()=>empModal(id,b.dataset.my));
  if(role()==="admin"||role()==="compta"){bindTalons();bindFisc(id,()=>empModal(id,y))}
  document.querySelectorAll("details.esec").forEach(d=>d.ontoggle=()=>{S.empSec=S.empSec||{};S.empSec[d.dataset.sec]=d.open});
+ const remuUpd=()=>{const d=document.querySelector('details[data-sec="remu"]');if(!d)return;const cx={};document.querySelectorAll("[data-cexp]").forEach(i=>{const j=document.querySelector(`[data-cjam="${i.dataset.cexp}"]`);cx[i.dataset.cexp]=j&&j.checked?"jamais":/^\d{4}-\d{2}$/.test(i.value)?monthEnd(i.value):i.value});
+  const t={...e,chef:$("#m-c").checked,chefToujours:$("#m-ct").checked,autreComp:$("#m-aut").value.trim(),autreCat:(document.querySelector("[data-acat]:checked")||{dataset:{}}).dataset.acat||"",comp:[...document.querySelectorAll("[data-comp]")].filter(c=>c.checked).map(c=>c.dataset.comp),compExp:cx};
+  const w=document.createElement("div");w.innerHTML=remuHTML(t);const n=w.firstElementChild;n.open=d.open;d.replaceWith(n);n.ontoggle=()=>{S.empSec=S.empSec||{};S.empSec.remu=n.open}};
+ ["#m-c","#m-ct","#m-aut"].forEach(q=>{const x=$(q);if(x)x.addEventListener(q==="#m-aut"?"input":"change",remuUpd)});document.querySelectorAll("[data-comp],[data-cexp],[data-cjam],[data-acat]").forEach(x=>x.addEventListener("change",()=>setTimeout(remuUpd,0)));
  document.querySelectorAll("[data-pd]").forEach(cb=>cb.onchange=async()=>{const d=S.docs.find(x=>x.id===cb.dataset.pd),H=JSON.parse(JSON.stringify(d.heures||[]));H[+cb.dataset.pi].paye=cb.checked;try{await S.db.collection("docs").doc(d.id).update({heures:H});toast(cb.checked?"Marqué payé":"Marqué non payé")}catch(err){cb.checked=!cb.checked;fail(err)}});
  document.querySelectorAll("[data-acat]").forEach(c=>c.onchange=()=>{if(c.checked)document.querySelectorAll("[data-acat]").forEach(x=>{if(x!==c)x.checked=false})});
  document.querySelectorAll("[data-cjam]").forEach(c=>c.onchange=()=>{const i=document.querySelector(`[data-cexp="${c.dataset.cjam}"]`);if(i){i.disabled=c.checked;if(c.checked)i.value=""}});
