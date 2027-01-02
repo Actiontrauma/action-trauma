@@ -26,7 +26,7 @@ const fdate = (d: string) => { const t = new Date(d + "T12:00:00Z"); return t.to
 const hh = (h: string) => (h || "?").replace(":", " h ").replace(/ h 00$/, " h");
 const slots = (q: any) => { const n = Math.max(1, +q.nb || 1), a = (q.emps || []).slice(0, n); while (a.length < n) a.push(""); return a as string[]; };
 const certSt = (e: any, c: string, ref: string) => { const x = (e.compExp || {})[c]; if (!x) return "exp"; if (x === "jamais") return "ok"; if (x < ref) return "exp"; if (x <= addDays(ref, 30)) return "soon"; return "ok"; };
-function cats(e: any, d: string) { const o = new Set(["gestion"]); (e.comp || []).forEach((c: string) => { if (COMPCAT[c] && certSt(e, c, d) !== "exp") o.add(COMPCAT[c]); }); if (o.has("pr") || o.has("pro")) o.add("ps"); return o; }
+function cats(e: any, d: string) { const o = new Set(["gestion"]); (e.comp || []).forEach((c: string) => { const k = c === "autre" ? (["ps", "pr", "pro"].includes(e.autreCat) ? e.autreCat : "") : COMPCAT[c]; if (k && certSt(e, c, d) !== "exp") o.add(k); }); if (o.has("pr") || o.has("pro")) o.add("ps"); return o; }
 
 async function keys() {
   const { data } = await sb.from("at_notif_secret").select("k,v").in("k", ["vapid_public", "vapid_private"]);
