@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action Trauma</title>
 <meta name="theme-color" content="#dcfa4b">
-<link rel="manifest" href="manifest.webmanifest?v=20270102123803">
+<link rel="manifest" href="manifest.webmanifest?v=20270102124710">
 <link rel="icon" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20270102123803">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20270102124710">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Action Trauma">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="config.js?v=20270102123803"></script>
-<script src="standalone.js?v=20270102123803"></script>
+<script src="config.js?v=20270102124710"></script>
+<script src="standalone.js?v=20270102124710"></script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -1754,11 +1754,15 @@ function empQuartsHTML(id){const t=today(),L=[];S.docs.forEach(d=>{if(!((d.type=
  return`<details class="more esec" data-sec="evq" ${(S.empSec||{}).evq?"open":""}><summary><b style="font-size:16px">Évènements cédulés</b><span class="note">${up.length} à venir · ${past.length} passé${past.length>1?"s":""}</span></summary>
  <h4 style="margin:12px 0 6px">À venir</h4>${up.length?`<div class="list eqq">${up.map(row).join("")}</div>`:`<p class="note" style="margin:0">Aucun quart à venir.</p>`}
  <h4 style="margin:14px 0 6px">Passés</h4>${past.length?`<div class="list eqq">${past.slice(0,30).map(row).join("")}</div>${past.length>30?`<p class="note">et ${past.length-30} autres</p>`:""}`:`<p class="note" style="margin:0">Aucun quart passé.</p>`}</details>`}
-function remuHTML(e){const y=today().slice(0,4),sal=salFor(y),tr=trRates(y),ok=empCats(e.id,today())||new Set(["gestion"]),all=new Set(["gestion"]);(e.comp||[]).forEach(c=>{const k=compCat(e,c);if(k)all.add(k)});if(all.has("pr")||all.has("pro"))all.add("ps");
- const NM={gestion:"Gestion / préparation",ps:"Premiers soins",pr:"Premier répondant",pro:"Professionnel"},ch=e.chef||e.chefToujours,cats=HCATS.filter(k=>all.has(k)),pr=+sal.chef||0;
- const rows=cats.map(k=>{const x=e.actif!==false&&!ok.has(k);return`<div class="erow" style="cursor:default;grid-template-columns:minmax(0,1fr) 120px ${ch?"150px":""}"><span><b>${NM[k]}</b>${x?` <span class="pill st-retard">Carte expirée</span>`:""}</span><span class="r">${money(+sal[k]||0)} / h</span>${ch?`<span class="r">${money((+sal[k]||0)+pr)} / h</span>`:""}</div>`}).join("");
- return`<details class="more esec" data-sec="remu" ${(S.empSec||{}).remu?"open":""}><summary><b style="font-size:16px">Rémunération ${y}</b><span class="note">${cats.map(k=>money(+sal[k]||0)).join(" · ")} / h${e.chefToujours?" · toujours avec prime de chef":""}</span></summary>
- <div class="list" style="margin-top:10px"><div class="erow ehd" style="grid-template-columns:minmax(0,1fr) 120px ${ch?"150px":""}"><span>Selon ses compétences</span><span class="r">Salaire</span>${ch?`<span class="r">${e.chefToujours?"Payé (avec prime)":"Comme chef d'équipe"}</span>`:""}</div>${rows}</div>
+function remuHTML(e){const y=today().slice(0,4),sal=salFor(y),tr=trRates(y),ia=e.actif===false,ch=e.chef||e.chefToujours,pr=+sal.chef||0,AB={gestion:"Gestion",ps:"PS",pr:"PR",pro:"PO"};
+ const L=[{t:"Gestion / préparation",k:"gestion",n:"tous les employés"}];const has=new Set(["gestion"]);
+ COMPS.forEach(([c])=>{if(!(e.comp||[]).includes(c))return;const k=compCat(e,c);if(!k)return;has.add(k);L.push({t:compLab(e,c),k,n:`payé comme ${AB[k]}`,x:!ia&&certSt(e,c)==="exp"})});
+ if(!has.has("ps")&&(has.has("pr")||has.has("pro")))L.splice(1,0,{t:"Premiers soins",k:"ps",n:"inclus avec PR / PO"});
+ const gc=`grid-template-columns:minmax(0,1fr) 120px ${ch?"150px":""}`;
+ const rows=L.map(r=>`<div class="erow" style="cursor:default;${gc}"><span><b>${esc(r.t)}</b> <span class="note">· ${r.n}</span>${r.x?` <span class="pill st-retard">Carte expirée</span>`:""}</span><span class="r">${money(+sal[r.k]||0)} / h</span>${ch?`<span class="r">${money((+sal[r.k]||0)+pr)} / h</span>`:""}</div>`).join("");
+ const uc=HCATS.filter(k=>has.has(k));
+ return`<details class="more esec" data-sec="remu" ${(S.empSec||{}).remu?"open":""}><summary><b style="font-size:16px">Rémunération ${y}</b><span class="note">${uc.map(k=>AB[k]+" "+money(+sal[k]||0)).join(" · ")} / h${e.chefToujours?" · toujours avec prime de chef":""}</span></summary>
+ <div class="list" style="margin-top:10px"><div class="erow ehd" style="${gc}"><span>Selon ses compétences</span><span class="r">Salaire</span>${ch?`<span class="r">${e.chefToujours?"Payé (avec prime)":"Comme chef d'équipe"}</span>`:""}</div>${rows}</div>
  <p class="note" style="margin:8px 0 0">${ch?`Prime de chef d'équipe : ${money(pr)} / h${e.chefToujours?", versée sur toutes ses heures":", quand il est désigné chef sur l'évènement"}. `:""}Déplacement : ${money(tr.depl)} / km${tr.livr?` · transport de véhicule : ${money(tr.livr)} / km`:""}. Les taux se modifient dans l'onglet Services.</p></details>`}
 function empModal(id,yy){const e=empFull((cfg().employes||[]).find(x=>x.id===id));if(!e)return;const ys=empYears(),y=yy||today().slice(0,4);
  const rows=empRows(y).filter(r=>r.h.emp===id).sort((a,b)=>(a.d.evenement.date||a.d.date).localeCompare(b.d.evenement.date||b.d.date));
